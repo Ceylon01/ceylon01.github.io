@@ -1,10 +1,131 @@
 <!DOCTYPE html>
-<html>
+<html lang="ko">
 <head>
-    <title>띵지버스 공식 웹사이트</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>띵지버스 - 명지대 셔틀버스 필수 앱</title>
+    <style>
+        @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Pretendard', sans-serif;
+        }
+
+        body {
+            background-color: #f8f9fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .hero {
+            background: linear-gradient(135deg, #0A246A 0%, #2554C7 100%);
+            color: white;
+            text-align: center;
+            padding: 100px 20px;
+            border-bottom-left-radius: 30px;
+            border-bottom-right-radius: 30px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+            letter-spacing: -1px;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            margin-bottom: 40px;
+            opacity: 0.9;
+            word-break: keep-all;
+        }
+
+        .download-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            background-color: white;
+            color: #0A246A;
+            padding: 15px 30px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 1.1rem;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            display: inline-block;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+
+        .features {
+            max-width: 800px;
+            margin: 60px auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        .feature-card h3 {
+            color: #0A246A;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        footer {
+            text-align: center;
+            padding: 40px 20px;
+            color: #888;
+            font-size: 0.9rem;
+        }
+    </style>
 </head>
 <body>
-    <h1>띵지버스(DdingjiBus) 공식 웹사이트</h1>
-    <p>환영합니다. 앱 관련 정보 및 문의는 아래로 연락주세요.</p>
+
+    <div class="hero">
+        <h1>띵지버스</h1>
+        <p>명지대학교 학우들을 위한 가장 빠르고 정확한 셔틀버스 시간표</p>
+        <div class="download-buttons">
+            <a href="#" class="btn">🍎 App Store</a>
+            <a href="#" class="btn">🤖 Google Play</a>
+        </div>
+    </div>
+
+    <div class="features">
+        <div class="feature-card">
+            <h3>직관적인 UI</h3>
+            <p>앱을 켜자마자 다음 셔틀버스가 언제 오는지 한눈에 파악할 수 있습니다.</p>
+        </div>
+        <div class="feature-card">
+            <h3>정확한 노선 정보</h3>
+            <p>자연캠퍼스, 기흥역, 명지대역 노선의 최신 시간표를 실시간으로 제공합니다.</p>
+        </div>
+    </div>
+
+    <footer>
+        <p>개발 및 제휴 문의 : Hojin Jeong</p>
+        <p>ⓒ 2026 DdingjiBus. All rights reserved.</p>
+    </footer>
+
 </body>
 </html>
