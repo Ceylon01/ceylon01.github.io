@@ -12,10 +12,14 @@
    PICTURE: 생물 카드와 직접 키우는 질문 나무
    COLOUR and TYPE: 우주 남색 띠, 흰 작업면, 산호색 강조 / Jua 제목 + Noto Sans KR 본문, 큰 글씨
    LAYOUT: 상단 단계 표시, 단계마다 "지금 할 일" 상자, 큰 버튼 */
-:root{color-scheme:light dark;
+:root{color-scheme:light;
+--bg:#f4f6fb;--card:#ffffff;--ink:#1b1d29;
+--mute:#5b6176;--line:#dfe3ee;--space:#1c2040;--coral:#ff6b57;
+--danger:#d32f2f;--safe:#2e7d32;--yes:#2f6fe4;--no:#7a8099;--note:#fff4cc;--noteink:#4f3b00}
+@supports (color: light-dark(#000,#fff)){:root{color-scheme:light dark;
 --bg:light-dark(#f4f6fb,#11131f);--card:light-dark(#ffffff,#1b1e2e);--ink:light-dark(#1b1d29,#eceefa);
 --mute:light-dark(#5b6176,#a3a9c2);--line:light-dark(#dfe3ee,#2d3147);--space:#1c2040;--coral:#ff6b57;
---danger:#d32f2f;--safe:#2e7d32;--yes:#2f6fe4;--no:#7a8099;--note:light-dark(#fff4cc,#3a3214);--noteink:light-dark(#4f3b00,#ffe08a)}
+--danger:#d32f2f;--safe:#2e7d32;--yes:#2f6fe4;--no:#7a8099;--note:light-dark(#fff4cc,#3a3214);--noteink:light-dark(#4f3b00,#ffe08a)}}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
