@@ -94,6 +94,24 @@ td,th{border-bottom:1px solid var(--line);padding:8px 6px;text-align:center}
 .ok{color:var(--safe);font-weight:700}.ng{color:var(--danger);font-weight:700}
 .think li{margin-bottom:10px}
 h3{font-size:23px;margin:20px 0 8px}
+.treewrap{overflow-x:auto;margin:6px -4px 14px;padding:4px;border-radius:16px;background:var(--bg)}
+.treewrap svg{display:block}
+.tn{cursor:pointer}
+.focus{border:3px solid var(--coral);border-radius:20px;padding:14px;background:var(--card)}
+.focus h3{margin:0 0 8px;font-size:24px}
+.crumb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px;font-size:16px}
+.crumb span{background:var(--bg);border-radius:10px;padding:4px 10px}
+.crumb .y{color:#fff;background:var(--yes)}.crumb .n{color:#fff;background:var(--no)}
+.bigcnt{display:flex;gap:10px;margin:6px 0 10px}
+.bigcnt span{font-family:"Jua",sans-serif;font-size:24px;padding:6px 16px;border-radius:14px;color:#fff}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.split>div{border-radius:16px;padding:8px;border:3px solid var(--yes)}
+.split>div.n{border-color:var(--no)}
+.split .h{font-family:"Jua",sans-serif;font-size:22px;color:#fff;background:var(--yes);border-radius:10px;text-align:center;margin-bottom:6px}
+.split .n .h{background:var(--no)}
+.bigleaf{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.bigleaf .btn{min-height:64px;font-size:22px}
+.sug{outline:4px solid var(--coral);outline-offset:2px}
 .hide{display:none}
 @media(max-width:600px){.big{grid-template-columns:1fr}.top h1{max-width:80%;font-size:24px}.planet{width:110px;height:110px;right:-34px;top:-26px;opacity:.5}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.br{padding-left:6px}.node{padding:9px}}
 </style>
@@ -121,10 +139,11 @@ h3{font-size:23px;margin:20px 0 8px}
 </div></div>
 <div class="panel">
 <h2>2. 질문으로 규칙 만들기</h2>
-<div class="todo"><b>지금 할 일</b><ol><li>질문 버튼을 하나 눌러요. 생물이 <b style="display:inline;color:var(--yes);font:inherit;font-weight:700">예</b>와 <b style="display:inline;color:var(--no);font:inherit;font-weight:700">아니오</b>로 나뉘어요.</li><li>한쪽에 한 종류만 남으면 <b style="display:inline;font:inherit;font-weight:700">위험 / 안전</b> 결과 버튼을 눌러요.</li><li>섞여 있으면 질문을 하나 더 해요.</li></ol></div>
+<div class="todo"><b>지금 할 일</b><ol><li>아래 <b style="display:inline;font:inherit;font-weight:700">‘지금 나눌 무리’</b>를 보고 질문 버튼을 눌러요.</li><li>한 종류만 남으면 <b style="display:inline;font:inherit;font-weight:700">위험 / 안전</b> 결과를 눌러요.</li><li>위의 나무 그림에서 상자를 누르면 그 무리로 이동해요.</li></ol></div>
 <div id="hint" class="hint hide">힌트: 위험한 생물만 모았을 때 많이 보이는 특징은 무엇이었나요? 그 특징을 첫 질문으로 해 보세요.</div>
 <div id="warn" class="hint hide"></div>
-<div id="tree"></div>
+<p class="lab2">우리가 만드는 질문 나무</p><div class="treewrap" id="treeWrap"></div>
+<div id="focus"></div>
 <div class="row" style="margin-top:14px"><button class="btn" id="go3" disabled>규칙 완성! → 테스트하기</button></div>
 </div>
 </section>
@@ -158,7 +177,7 @@ h3{font-size:23px;margin:20px 0 8px}
 const TRAIN=[["빨강",2,1,1,1,"위험"],["파랑",4,1,1,0,"위험"],["빨강",4,1,0,1,"안전"],["파랑",2,1,0,0,"안전"],["빨강",2,0,0,0,"위험"],["빨강",4,0,1,1,"위험"],["파랑",2,0,1,1,"안전"],["파랑",4,0,0,0,"안전"],["파랑",2,1,1,1,"위험"],["빨강",4,1,1,0,"위험"],["파랑",4,1,0,1,"안전"],["빨강",2,1,0,0,"안전"],["빨강",4,0,0,1,"위험"],["빨강",2,0,1,0,"위험"],["파랑",4,0,1,0,"안전"],["파랑",2,0,0,1,"안전"]].map((a,i)=>mk(a,"No."+(i+1)));
 const TEST=[["빨강",2,1,1,0,"위험"],["파랑",4,1,1,1,"위험"],["빨강",2,1,0,1,"안전"],["파랑",2,1,0,1,"안전"],["빨강",2,0,0,1,"위험"],["파랑",2,0,1,0,"안전"],["빨강",4,0,1,0,"위험"],["파랑",4,0,0,1,"안전"]].map((a,i)=>mk(a,"T"+(i+1)));
 function mk(a,no){return{no,col:a[0],legs:a[1],horn:a[2],big:a[3],tail:a[4],ans:a[5]}}
-const F=[{k:"col",q:"빨간색인가?",f:c=>c.col==="빨강",n:"색"},{k:"legs",q:"다리가 4개인가?",f:c=>c.legs===4,n:"다리"},{k:"horn",q:"뿔이 있는가?",f:c=>!!c.horn,n:"뿔"},{k:"big",q:"몸집이 큰가?",f:c=>!!c.big,n:"크기"},{k:"tail",q:"꼬리가 있는가?",f:c=>!!c.tail,n:"꼬리"}];
+const F=[{k:"col",q:"빨간색인가?",t:"빨간색?",f:c=>c.col==="빨강",n:"색"},{k:"legs",q:"다리가 4개인가?",t:"다리 4개?",f:c=>c.legs===4,n:"다리"},{k:"horn",q:"뿔이 있는가?",t:"뿔 있음?",f:c=>!!c.horn,n:"뿔"},{k:"big",q:"몸집이 큰가?",t:"몸집 큼?",f:c=>!!c.big,n:"크기"},{k:"tail",q:"꼬리가 있는가?",t:"꼬리 있음?",f:c=>!!c.tail,n:"꼬리"}];
 const FK=Object.fromEntries(F.map(x=>[x.k,x]));
 const PAL={"빨강":["#ff7a7a","#e8505a","#ffb3b3"],"파랑":["#6aa3ff","#3f74e0","#b5d1ff"]};
 function svg(c){const[b,d,l]=PAL[c.col],s=c.big?1:.62;let g="";
@@ -187,26 +206,48 @@ function done(n){return !!n&&(!!n.leaf||(!!n.q&&done(n.yes)&&done(n.no)))}
 function qcount(n){return !n||n.leaf||!n.q?0:1+qcount(n.yes)+qcount(n.no)}
 function used(n,s=new Set()){if(n&&n.q){s.add(n.q);used(n.yes,s);used(n.no,s)}return s}
 
-function renderNode(n,cards,path){
- const nd=cards.filter(c=>c.ans==="위험").length,ns=cards.length-nd;
- const th=cards.map(c=>{const p=pred(n,c);const bad=p&&p!==c.ans;return `<div class="th ${cls(c.ans)} ${bad?"bad":""}" title="${c.no}">${svg(c)}${c.no.replace("No.","")}</div>`}).join("");
- const head=`<div class="cnt"><span style="background:var(--danger)">위험 ${nd}</span><span style="background:var(--safe)">안전 ${ns}</span></div><div class="thumbs">${th||'<span class="empty">이 길로 오는 생물이 없어요</span>'}</div>`;
- if(n.leaf){const wrong=cards.filter(c=>c.ans!==n.leaf).length;
-  return `${head}<div class="leafs"><span class="badge ${cls(n.leaf)}" style="font-size:19px;padding:6px 16px">결과: ${n.leaf}</span><button class="btn ghost sm" data-a="clear" data-id="${n.id}">결과 지우기</button></div>${wrong?`<p class="say" style="color:var(--danger);font-weight:700">빨간 테두리 ${wrong}마리를 틀렸어요. 결과를 지우고 질문을 더 해 볼까요?</p>`:""}`}
- if(!n.q){
-  const pure=cards.length&&(nd===0||ns===0);
-  const left=F.filter(x=>!path.includes(x.k));
-  const say=!cards.length?"":pure?`<p class="say good">한 종류만 남았어요! 아래에서 ${nd?"위험":"안전"} 결과를 눌러요.</p>`:`<p class="say">위험과 안전이 섞여 있어요. 질문을 골라 더 나눠 봐요.</p>`;
-  const qs=path.length<4&&left.length&&!pure?`<p class="lab2">질문 고르기</p><div class="pick">${left.map(x=>`<button class="btn" data-a="ask" data-q="${x.k}" data-id="${n.id}">${x.q}</button>`).join("")}</div>`:"";
-  return `${head}${say}${qs}<p class="lab2">결과 정하기</p><div class="leafs"><button class="btn dk sm" data-a="leaf" data-v="위험" data-id="${n.id}">위험</button><button class="btn sf sm" data-a="leaf" data-v="안전" data-id="${n.id}">안전</button></div>`}
- const f=FK[n.q],yc=cards.filter(f.f),nc=cards.filter(c=>!f.f(c));
- return `<div class="qhead"><span class="qq">${f.q}</span><button class="btn ghost sm" data-a="del" data-id="${n.id}">질문 지우기</button></div>
- <div class="br y"><div class="lab">예</div><div class="node">${renderNode(n.yes,yc,[...path,n.q])}</div></div>
- <div class="br n"><div class="lab">아니오</div><div class="node">${renderNode(n.no,nc,[...path,n.q])}</div></div>`}
-
-function draw(){
- const start=!root.q&&!root.leaf?`<p class="say" style="font-size:18px">첫 번째 질문을 골라 보세요. 16마리가 두 무리로 나뉩니다.</p>`:"";
- $("tree").innerHTML=start+`<div class="node">${renderNode(root,TRAIN,[])}</div>`;
+let focus=null;
+const CW=100,LH=112;
+function lc(n){return n&&n.q?lc(n.yes)+lc(n.no):1}
+function depth(n){return n&&n.q?1+Math.max(depth(n.yes),depth(n.no)):0}
+function pending(n){if(!n)return null;if(n.leaf)return null;if(!n.q)return n;return pending(n.yes)||pending(n.no)}
+function lay(n,d,x0,cards,path,out,edges,par,lab){const w=lc(n)*CW,cx=x0+w/2,y=d*LH+34;const it={n,cx,y,cards,path};out.push(it);
+ if(par)edges.push({x1:par.cx,y1:par.y,x2:cx,y2:y,lab});
+ if(n.q){const f=FK[n.q];lay(n.yes,d+1,x0,cards.filter(f.f),[...path,{q:n.q,a:1}],out,edges,it,"예");lay(n.no,d+1,x0+lc(n.yes)*CW,cards.filter(c=>!f.f(c)),[...path,{q:n.q,a:0}],out,edges,it,"아니오")}}
+let items=[];
+function drawTree(){const out=[],edges=[];lay(root,0,0,TRAIN,[],out,edges,null,"");items=out;
+ const W=Math.max(lc(root)*CW,240),H=(depth(root)+1)*LH;let g="";
+ for(const e of edges){const cy=(e.y1+e.y2)/2+4,mx=e.x1+(e.x2-e.x1)*.78,my=e.y1+(e.y2-e.y1)*.66,c=e.lab==="예"?"#2f6fe4":"#7a8099";
+  g+=`<path d="M${e.x1} ${e.y1+22} C ${e.x1} ${cy}, ${e.x2} ${cy}, ${e.x2} ${e.y2-22}" stroke="${c}" stroke-width="4" fill="none"/>`;
+  g+=`<rect x="${mx-(e.lab==="예"?20:30)}" y="${my-13}" width="${e.lab==="예"?40:60}" height="26" rx="13" fill="${c}"/><text x="${mx}" y="${my+6}" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">${e.lab}</text>`}
+ for(const it of out){const n=it.n,w=CW-16,x=it.cx-w/2,y=it.y-22,f=focus===n.id;let fill,stroke,txt,tc="#1b1d29",dash="";
+  const nd=it.cards.filter(c=>c.ans==="위험").length,ns=it.cards.length-nd;
+  if(n.q){fill="#fff1b8";stroke="#e0b400";txt=FK[n.q].t}
+  else if(n.leaf){fill=n.leaf==="위험"?"#d32f2f":"#2e7d32";stroke=fill;txt=n.leaf+" "+it.cards.length;tc="#fff"}
+  else{fill="#ffffff";stroke="#ff6b57";dash=' stroke-dasharray="7 5"';txt="? "+it.cards.length+"마리"}
+  g+=`<g class="tn" data-id="${n.id}"><rect x="${x}" y="${y}" width="${w}" height="44" rx="12" fill="${fill}" stroke="${f?"#ff6b57":stroke}" stroke-width="${f?5:2}"${dash}/><text x="${it.cx}" y="${it.y+6}" text-anchor="middle" font-size="15" font-weight="700" fill="${tc}">${txt}</text>`;
+  const wrong=n.leaf?it.cards.filter(c=>c.ans!==n.leaf).length:0;
+  if(wrong)g+=`<text x="${it.cx}" y="${it.y+40}" text-anchor="middle" font-size="13" font-weight="700" fill="#d32f2f">틀림 ${wrong}마리</text>`;
+  if(!n.q&&!n.leaf&&it.cards.length)g+=`<text x="${it.cx}" y="${it.y+40}" text-anchor="middle" font-size="13" font-weight="700"><tspan fill="#d32f2f">위험 ${nd}</tspan><tspan fill="#5b6176"> · </tspan><tspan fill="#2e7d32">안전 ${ns}</tspan></text>`;
+  g+=`</g>`}
+ $("treeWrap").innerHTML=`<svg style="width:100%;max-width:${W*1.2}px;min-width:${lc(root)*84}px;height:auto" viewBox="0 0 ${W} ${H}" role="img" aria-label="질문 나무">${g}</svg>`}
+function thumbs(cards,n){return `<div class="thumbs">${cards.map(c=>{const p=pred(root,c);const bad=p&&p!==c.ans;return `<div class="th ${cls(c.ans)} ${bad?"bad":""}">${svg(c)}${c.no.replace("No.","")}</div>`}).join("")||'<span class="empty">이 길로 오는 생물이 없어요</span>'}</div>`}
+function drawFocus(){const el=$("focus");const it=items.find(x=>x.n.id===focus);
+ if(!it){el.innerHTML=done(root)?`<div class="focus" style="border-color:var(--safe)"><h3>질문 나무 완성!</h3><p class="say">아래 버튼을 눌러 처음 보는 생물로 테스트해요. 나무의 상자를 누르면 다시 고칠 수 있어요.</p></div>`:"";return}
+ const n=it.n,cards=it.cards,nd=cards.filter(c=>c.ans==="위험").length,ns=cards.length-nd;
+ const crumb=it.path.length?it.path.map(p=>`<span>${FK[p.q].q}</span><span class="${p.a?"y":"n"}">${p.a?"예":"아니오"}</span>`).join("→"):"<span>처음: 생물 16마리 전체</span>";
+ let body="";
+ if(n.q){const f=FK[n.q],yc=cards.filter(f.f),nc=cards.filter(c=>!f.f(c));
+  body=`<div class="qhead"><span class="qq">${f.q}</span><button class="btn ghost sm" data-a="del" data-id="${n.id}">이 질문 지우기</button></div><div class="split"><div><div class="h">예</div>${thumbs(yc)}</div><div class="n"><div class="h">아니오</div>${thumbs(nc)}</div></div>`}
+ else if(n.leaf){const wrong=cards.filter(c=>c.ans!==n.leaf).length;
+  body=`<div class="bigcnt"><span style="background:var(--danger)">위험 ${nd}</span><span style="background:var(--safe)">안전 ${ns}</span></div>${thumbs(cards)}<div class="leafs"><span class="badge ${cls(n.leaf)}" style="font-size:20px;padding:8px 18px">결과: ${n.leaf}</span><button class="btn ghost sm" data-a="clear" data-id="${n.id}">결과 지우기</button></div>${wrong?`<p class="say" style="color:var(--danger);font-weight:700">빨간 테두리 ${wrong}마리를 틀렸어요. 결과를 지우고 질문을 더 해 볼까요?</p>`:""}`}
+ else{const pure=cards.length&&(nd===0||ns===0),sug=nd?"위험":"안전";const left=F.filter(x=>!it.path.some(p=>p.q===x.k));
+  body=`<div class="bigcnt"><span style="background:var(--danger)">위험 ${nd}</span><span style="background:var(--safe)">안전 ${ns}</span></div>${thumbs(cards)}`;
+  if(pure)body+=`<p class="say good" style="font-size:19px">한 종류만 남았어요! ‘${sug}’을 눌러요.</p><div class="bigleaf"><button class="btn dk ${sug==="위험"?"sug":""}" data-a="leaf" data-v="위험" data-id="${n.id}">위험</button><button class="btn sf ${sug==="안전"?"sug":""}" data-a="leaf" data-v="안전" data-id="${n.id}">안전</button></div>`;
+  else body+=`<p class="say" style="font-size:18px">위험과 안전이 섞여 있어요. 어떤 질문으로 나눌까요?</p>${left.length&&it.path.length<4?`<div class="pick">${left.map(x=>`<button class="btn" data-a="ask" data-q="${x.k}" data-id="${n.id}">${x.q}</button>`).join("")}</div>`:""}<p class="lab2" style="margin-top:12px">그래도 결과를 정하려면</p><div class="leafs"><button class="btn dk sm" data-a="leaf" data-v="위험" data-id="${n.id}">위험</button><button class="btn sf sm" data-a="leaf" data-v="안전" data-id="${n.id}">안전</button></div>`}
+ el.innerHTML=`<div class="focus"><h3>${n.q?"이 질문으로 나눈 결과":n.leaf?"결과를 정한 무리":"지금 나눌 무리"}</h3><div class="crumb">${crumb}</div>${body}</div>`}
+function draw(){if(focus==null||!find(root,focus)){const p=pending(root);focus=p?p.id:null}
+ drawTree();drawFocus();
  const acc=TRAIN.filter(c=>pred(root,c)===c.ans).length;
  $("trainAcc").textContent=acc;$("qCount").textContent=qcount(root);$("accBar").style.width=(acc/16*100)+"%";
  $("go3").disabled=!done(root);$("undoBtn").disabled=!hist.length;
@@ -214,13 +255,16 @@ function draw(){
  if(done(root)&&acc<16){w.textContent=`아직 ${16-acc}마리를 틀리고 있어요. 그대로 테스트해도 되지만, 질문을 더 하면 더 정확해질 수 있어요.`;w.classList.remove("hide")}
  else if(done(root)){w.textContent="16마리를 모두 맞혔어요! 이제 처음 보는 생물로 테스트해 봐요.";w.classList.remove("hide")}
  else w.classList.add("hide")}
-
-$("tree").addEventListener("click",e=>{const t=e.target.closest("button[data-a]");if(!t)return;const n=find(root,+t.dataset.id);if(!n)return;snap();
+$("treeWrap").addEventListener("click",e=>{const g=e.target.closest("g.tn");if(!g)return;focus=+g.dataset.id;draw();$("focus").scrollIntoView({behavior:"smooth",block:"start"})});
+$("focus").addEventListener("click",e=>{const t=e.target.closest("button[data-a]");if(!t)return;const n=find(root,+t.dataset.id);if(!n)return;snap();
  const a=t.dataset.a;
- if(a==="ask"){n.q=t.dataset.q;n.yes=newNode();n.no=newNode()}
- else if(a==="leaf")n.leaf=t.dataset.v;else if(a==="clear")n.leaf=null;else if(a==="del"){n.q=null;n.yes=null;n.no=null}draw()});
-$("undoBtn").onclick=()=>{if(!hist.length)return;const s=JSON.parse(hist.pop());root=s.root;uid=s.uid;draw()};
-$("resetBtn").onclick=()=>{snap();root=newNode();draw()};
+ if(a==="ask"){n.q=t.dataset.q;n.yes=newNode();n.no=newNode();focus=n.yes.id}
+ else if(a==="leaf"){n.leaf=t.dataset.v;const p=pending(root);focus=p?p.id:null}
+ else if(a==="clear"){n.leaf=null;focus=n.id}
+ else if(a==="del"){n.q=null;n.yes=null;n.no=null;focus=n.id}
+ draw()});
+$("undoBtn").onclick=()=>{if(!hist.length)return;const s=JSON.parse(hist.pop());root=s.root;uid=s.uid;focus=null;draw()};
+$("resetBtn").onclick=()=>{snap();root=newNode();focus=null;draw()};
 $("hintBtn").onclick=()=>$("hint").classList.toggle("hide");
 
 let ti=0,results=[],revealed=false;
@@ -246,7 +290,7 @@ function drawResult(){const k=results.filter(r=>r.ok).length;
 $("go2").onclick=()=>{show("v2");draw()};
 $("go3").onclick=()=>{if(!done(root))return;ti=0;results=[];drawTest();show("v3")};
 $("back2").onclick=()=>{show("v2");draw()};
-$("restart").onclick=()=>{root=newNode();hist=[];filt="all";drawGrid();show("v1")};
+$("restart").onclick=()=>{root=newNode();hist=[];focus=null;filt="all";drawGrid();show("v1")};
 show("v1");
 }
 </script>
