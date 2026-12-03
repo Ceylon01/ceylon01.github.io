@@ -7,128 +7,147 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: 친근한 탐사 대원 말투, 중학생이 혼자 읽고 따라 할 수 있게
-   IDEA: 탐사대의 휴대용 관측 단말기 - 생물 도감 + 판별 규칙 설계기
-   PICTURE: 밤하늘의 행성 X와 생물 카드, 직접 키우는 질문 나무
-   COLOUR and TYPE: 우주 남색 바탕 띠, 흰 작업면, 산호색 강조 / Jua 제목 + Noto Sans KR 본문
-   LAYOUT: 상단 띠에 단계 표시, 한 번에 한 단계만 크게, 폰에서는 한 줄 */
+/* VOICE: 중학생이 혼자 읽고 따라 할 수 있는 짧고 친근한 말투
+   IDEA: 탐사대의 휴대용 관측 단말기 - 한 화면에 할 일 하나
+   PICTURE: 생물 카드와 직접 키우는 질문 나무
+   COLOUR and TYPE: 우주 남색 띠, 흰 작업면, 산호색 강조 / Jua 제목 + Noto Sans KR 본문, 큰 글씨
+   LAYOUT: 상단 단계 표시, 단계마다 "지금 할 일" 상자, 큰 버튼 */
 :root{color-scheme:light dark;
---bg:light-dark(#f5f6fb,#11131f);--card:light-dark(#ffffff,#1b1e2e);--ink:light-dark(#1b1d29,#eceefa);
---mute:light-dark(#646a80,#a3a9c2);--line:light-dark(#e1e4ef,#2d3147);--space:#1c2040;--coral:#ff6b57;
---danger:#d32f2f;--safe:#2e7d32;--yes:#3f74e0;--no:#8a8fa6}
+--bg:light-dark(#f4f6fb,#11131f);--card:light-dark(#ffffff,#1b1e2e);--ink:light-dark(#1b1d29,#eceefa);
+--mute:light-dark(#5b6176,#a3a9c2);--line:light-dark(#dfe3ee,#2d3147);--space:#1c2040;--coral:#ff6b57;
+--danger:#d32f2f;--safe:#2e7d32;--yes:#2f6fe4;--no:#7a8099;--note:light-dark(#fff4cc,#3a3214);--noteink:light-dark(#4f3b00,#ffe08a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
-h1,h2,.jua{font-family:"Jua","Noto Sans KR",sans-serif;font-weight:400}
-.top{background:var(--space);color:#fff;padding:20px max(4vw,14px) 16px;position:relative;overflow:hidden}
-.top h1{margin:0;font-size:clamp(26px,6vw,40px);line-height:1.1;text-wrap:balance;max-width:70%}
-.top p{margin:6px 0 0;opacity:.82;font-size:14px;max-width:62%}
-.planet{position:absolute;right:-30px;top:-20px;width:190px;height:190px;opacity:.95}
-.steps{display:flex;gap:6px;margin-top:16px;flex-wrap:wrap;position:relative}
-.steps span{font-size:13px;padding:5px 11px;border-radius:99px;background:rgba(255,255,255,.12)}
-.steps span.on{background:var(--coral);font-weight:700}
-main{max-width:980px;margin:0 auto;padding:18px max(4vw,12px) 60px}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
-h2{font-size:26px;margin:0 0 6px;line-height:1.15}
-.lead{color:var(--mute);margin:0 0 14px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
-.cc{border:1px solid var(--line);border-radius:14px;padding:8px;text-align:center;background:var(--bg)}
-.cc svg{width:100%;height:84px}
-.cc .no{font-size:12px;color:var(--mute)}
-.cc .at{font-size:12px;line-height:1.35;margin:2px 0 6px}
-.badge{display:inline-block;padding:2px 10px;border-radius:99px;color:#fff;font-weight:700;font-size:13px}
-.d{background:var(--danger)}.s{background:var(--safe)}
-.btn{font:inherit;font-weight:700;min-height:46px;padding:0 18px;border-radius:12px;border:0;background:var(--coral);color:#fff;cursor:pointer}
-.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
-.btn.sm{min-height:40px;padding:0 12px;font-size:14px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.jua{font-family:"Jua","Noto Sans KR",sans-serif;font-weight:400}
+.top{background:var(--space);color:#fff;padding:18px max(4vw,14px) 14px;position:relative;overflow:hidden}
+.top h1{margin:0;font-size:clamp(26px,6.5vw,40px);line-height:1.15;max-width:75%}
+.planet{position:absolute;right:-30px;top:-24px;width:170px;height:170px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:14px;position:relative}
+.steps span{font-size:15px;padding:8px 4px;border-radius:12px;background:rgba(255,255,255,.12);text-align:center;line-height:1.25}
+.steps span b{display:block;font-family:"Jua",sans-serif;font-size:20px;font-weight:400}
+.steps span.on{background:var(--coral)}.steps span.done{background:rgba(255,255,255,.28)}
+main{max-width:980px;margin:0 auto;padding:16px max(4vw,12px) 70px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px}
+h2{font-size:30px;margin:0 0 10px;line-height:1.2}
+.todo{background:var(--note);color:var(--noteink);border-radius:16px;padding:14px 16px;margin:0 0 16px}
+.todo b{font-family:"Jua",sans-serif;font-weight:400;font-size:21px;display:block;margin-bottom:4px}
+.todo ol{margin:0;padding-left:22px}.todo li{margin:2px 0}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.cc{border:3px solid var(--line);border-radius:18px;padding:8px 8px 10px;text-align:center;background:var(--bg)}
+.cc.d{border-color:rgba(211,47,47,.55)}.cc.s{border-color:rgba(46,125,50,.55)}
+.cc svg{width:100%;height:96px}
+.no{font-size:15px;color:var(--mute);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:4px 0 8px}
+.chip{font-size:14px;padding:2px 8px;border-radius:99px;background:var(--card);border:1px solid var(--line);white-space:nowrap}
+.chip.r{background:#ffe1e1;color:#9b1c1c;border-color:#ffc2c2}.chip.bl{background:#dde9ff;color:#1d4fb8;border-color:#bcd2ff}
+.badge{display:inline-block;padding:4px 14px;border-radius:99px;color:#fff;font-weight:700;font-size:17px}
+.d .badge,.badge.d{background:var(--danger)}.s .badge,.badge.s{background:var(--safe)}
+.btn{font:inherit;font-weight:700;min-height:52px;padding:0 20px;border-radius:14px;border:0;background:var(--coral);color:#fff;cursor:pointer;font-size:18px}
+.btn.ghost{background:var(--card);color:var(--ink);border:2px solid var(--line)}
+.btn.sm{min-height:46px;padding:0 14px;font-size:16px}
 .btn.dk{background:var(--danger)}.btn.sf{background:var(--safe)}
+.btn.on{border-color:var(--coral);color:var(--coral)}
 .btn:disabled{opacity:.4;cursor:not-allowed}
-.btn:focus-visible,select:focus-visible{outline:3px solid var(--yes);outline-offset:2px}
+.btn:focus-visible{outline:3px solid var(--yes);outline-offset:2px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;margin-bottom:8px;border-bottom:1px solid var(--line)}
-.stat{font-size:15px}.stat b{font-size:20px}
-select{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 8px;max-width:100%}
-.node{border:2px solid var(--line);border-radius:14px;padding:10px;background:var(--card)}
-.q{font-family:"Jua",sans-serif;font-size:19px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.q .qq{background:#fff3c4;color:#6b4e00;padding:2px 10px;border-radius:10px}
-.br{margin-top:10px;padding-left:10px;border-left:4px solid var(--yes)}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;margin-bottom:10px;border-bottom:1px solid var(--line)}
+.meter{flex:1 1 200px}
+.meter .lab{font-size:16px;font-weight:700}
+.meter .tr{height:14px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:4px}
+.meter .fl{height:100%;background:var(--safe);border-radius:99px;transition:width .3s}
+.node{border:2px solid var(--line);border-radius:18px;padding:12px;background:var(--card)}
+.qhead{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.qq{font-family:"Jua",sans-serif;font-size:22px;background:#fff1b8;color:#5a4300;padding:4px 14px;border-radius:12px}
+.br{margin-top:12px;padding-left:10px;border-left:6px solid var(--yes)}
 .br.n{border-left-color:var(--no)}
-.br>.lab{font-weight:700;font-size:14px;margin-bottom:6px}
+.br>.lab{font-family:"Jua",sans-serif;font-size:21px;margin-bottom:6px}
 .br.y>.lab{color:var(--yes)}.br.n>.lab{color:var(--no)}
-.thumbs{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
-.th{width:46px;text-align:center;font-size:10px;line-height:1.1;border-radius:8px;padding:2px;border:2px solid transparent}
-.th svg{width:42px;height:32px}
-.th.d{background:rgba(211,47,47,.12);color:var(--ink)}.th.s{background:rgba(46,125,50,.12);color:var(--ink)}
+.thumbs{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.th{width:58px;text-align:center;font-size:12px;font-weight:700;line-height:1.1;border-radius:10px;padding:3px 2px;border:3px solid transparent}
+.th svg{width:52px;height:40px}
+.th.d{background:rgba(211,47,47,.14)}.th.s{background:rgba(46,125,50,.14)}
 .th.bad{border-color:var(--danger);animation:pulse 1.2s ease-in-out 2}
 @keyframes pulse{50%{transform:scale(1.12)}}
-@media (prefers-reduced-motion:reduce){.th.bad{animation:none}}
-.cnt{font-size:13px;color:var(--mute)}
-.leaf{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:4px}
-.empty{color:var(--mute);font-size:14px}
-.hint{background:#fff3c4;color:#5a4300;border-radius:12px;padding:10px 12px;font-size:14px;margin:10px 0}
-.big{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px;align-items:center}
-.big svg{width:100%;height:220px;background:var(--bg);border-radius:16px}
-.attrs{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:15px;margin:8px 0}
-.attrs dt{font-weight:700}.attrs dd{margin:0}
-.path{list-style:none;padding:0;margin:10px 0}
-.path li{padding:6px 10px;border-radius:10px;background:var(--bg);margin-bottom:5px;font-size:15px}
-.res{font-family:"Jua",sans-serif;font-size:clamp(52px,14vw,96px);line-height:1;color:var(--coral)}
-table{border-collapse:collapse;width:100%;font-size:14px}
-td,th{border-bottom:1px solid var(--line);padding:7px 6px;text-align:center}
+@media (prefers-reduced-motion:reduce){.th.bad{animation:none}.meter .fl{transition:none}}
+.cnt{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.cnt span{font-size:16px;font-weight:700;padding:3px 12px;border-radius:99px;color:#fff}
+.say{font-size:16px;color:var(--mute);margin:2px 0 8px}
+.say.good{color:var(--safe);font-weight:700}
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:6px}
+.pick .btn{min-height:50px;font-size:17px;background:#eef3ff;color:#1d3f9a;border:2px solid #c9d8ff}
+.leafs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.lab2{font-size:15px;font-weight:700;color:var(--mute);margin-top:4px}
+.empty{color:var(--mute);font-size:16px}
+.hint{background:var(--note);color:var(--noteink);border-radius:14px;padding:12px 14px;font-size:17px;margin:10px 0}
+.big{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:18px;align-items:start}
+.big svg{width:100%;height:230px;background:var(--bg);border-radius:18px}
+.path{list-style:none;padding:0;margin:10px 0;display:flex;flex-direction:column;gap:6px}
+.path li{padding:10px 12px;border-radius:12px;background:var(--bg);font-size:18px}
+.path li b{color:var(--yes)}
+.verdict{font-size:20px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ox{font-family:"Jua",sans-serif;font-size:30px}
+.res{font-family:"Jua",sans-serif;font-size:clamp(64px,18vw,110px);line-height:1;color:var(--coral)}
+table{border-collapse:collapse;width:100%;font-size:17px}
+td,th{border-bottom:1px solid var(--line);padding:8px 6px;text-align:center}
 .ok{color:var(--safe);font-weight:700}.ng{color:var(--danger);font-weight:700}
-.think li{margin-bottom:8px}
+.think li{margin-bottom:10px}
+h3{font-size:23px;margin:20px 0 8px}
 .hide{display:none}
-@media(max-width:600px){.big{grid-template-columns:1fr}.top h1,.top p{max-width:100%}.planet{width:120px;height:120px;right:-34px;top:-24px;opacity:.5}}
+@media(max-width:600px){.big{grid-template-columns:1fr}.top h1{max-width:80%;font-size:24px}.planet{width:110px;height:110px;right:-34px;top:-26px;opacity:.5}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.br{padding-left:6px}.node{padding:9px}}
 </style>
 </head>
 <body>
 <header class="top">
-<svg class="planet" viewBox="0 0 200 200" aria-hidden="true"><circle cx="40" cy="30" r="1.6" fill="#fff"/><circle cx="20" cy="120" r="1.2" fill="#fff"/><circle cx="70" cy="170" r="1.4" fill="#fff"/><circle cx="120" cy="110" r="64" fill="#ff8a6b"/><circle cx="104" cy="90" r="14" fill="#e86a50"/><circle cx="146" cy="134" r="10" fill="#e86a50"/><path d="M120 46 A64 64 0 0 1 184 110" stroke="#ffd2c4" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="120" cy="114" rx="96" ry="18" fill="none" stroke="#ffd166" stroke-width="5" transform="rotate(-14 120 114)"/></svg>
-<h1>행성 X 탐사대: 위험 생물 판별 AI 만들기</h1>
-<p>탐사대가 조사한 생물 16종을 보고, 처음 보는 생물이 위험한지 맞히는 AI를 직접 만들어 보세요.</p>
-<div class="steps" id="steps"><span>1 관찰</span><span>2 규칙 만들기</span><span>3 테스트</span><span>4 결과</span></div>
+<svg class="planet" viewBox="0 0 200 200" aria-hidden="true"><circle cx="40" cy="30" r="1.6" fill="#fff"/><circle cx="20" cy="120" r="1.2" fill="#fff"/><circle cx="120" cy="110" r="64" fill="#ff8a6b"/><circle cx="104" cy="90" r="14" fill="#e86a50"/><circle cx="146" cy="134" r="10" fill="#e86a50"/><ellipse cx="120" cy="114" rx="96" ry="18" fill="none" stroke="#ffd166" stroke-width="5" transform="rotate(-14 120 114)"/></svg>
+<h1>행성 X 탐사대: 위험한 생물을 찾는 AI 만들기</h1>
+<div class="steps" id="steps"><span><b>1</b>관찰</span><span><b>2</b>규칙 만들기</span><span><b>3</b>테스트</span><span><b>4</b>결과</span></div>
 </header>
 <main>
 <section id="v1" class="panel">
-<h2>1. 탐사 기록 관찰하기</h2>
-<p class="lead">탐사대가 이미 조사한 생물 16종입니다. 어떤 생물이 위험한지 공통점을 찾아보세요. 이 카드들이 AI의 <b>학습 데이터</b>가 됩니다.</p>
+<h2>1. 생물 관찰하기</h2>
+<div class="todo"><b>지금 할 일</b><ol><li>탐사대가 조사한 생물 16마리를 살펴보세요.</li><li>아래 버튼으로 <b style="display:inline;font:inherit;font-weight:700">위험한 생물만</b> 모아 보고, 공통점을 찾아보세요.</li></ol></div>
+<div class="filters" id="filters"><button class="btn sm ghost on" data-f="all">전체 보기</button><button class="btn sm ghost" data-f="위험">위험만 보기</button><button class="btn sm ghost" data-f="안전">안전만 보기</button></div>
 <div class="grid" id="trainGrid"></div>
-<div class="row" style="margin-top:16px"><button class="btn" id="go2">규칙 만들러 가기</button></div>
+<p class="say" style="margin-top:12px">이 16마리는 AI가 규칙을 배우는 데 쓰는 <b>훈련 데이터</b>예요.</p>
+<div class="row" style="margin-top:10px"><button class="btn" id="go2">공통점을 찾았어요 → 규칙 만들기</button></div>
 </section>
 
 <section id="v2" class="hide">
-<div class="bar"><div class="row" style="justify-content:space-between">
-<div class="stat">학습 카드 맞힘 <b id="trainAcc">0</b>/16 · 질문 <b id="qCount">0</b>개</div>
-<div class="row"><button class="btn ghost sm" id="hintBtn">힌트</button><button class="btn ghost sm" id="undoBtn">되돌리기</button><button class="btn ghost sm" id="resetBtn">처음부터</button><button class="btn sm" id="go3">테스트하기</button></div>
+<div class="bar"><div class="row">
+<div class="meter"><div class="lab">맞힌 생물 <span id="trainAcc">0</span> / 16 · 질문 <span id="qCount">0</span>개</div><div class="tr"><div class="fl" id="accBar" style="width:0%"></div></div></div>
+<div class="row"><button class="btn ghost sm" id="hintBtn">힌트</button><button class="btn ghost sm" id="undoBtn">되돌리기</button><button class="btn ghost sm" id="resetBtn">처음부터</button></div>
 </div></div>
 <div class="panel">
-<h2>2. 스무고개 질문으로 규칙 만들기</h2>
-<p class="lead">질문을 고르면 카드가 <b style="color:var(--yes)">예</b>와 <b style="color:var(--no)">아니오</b>로 나뉩니다. 한쪽에 한 종류만 남으면 결과(위험/안전)를 정하세요. 빨간 테두리 카드는 지금 규칙으로 틀리는 카드입니다.</p>
-<div id="hint" class="hint hide">힌트: 위험한 카드만 모아서 공통점을 찾아보세요. 어떤 질문을 처음에 해야 카드가 가장 깔끔하게 나뉠까요?</div>
+<h2>2. 질문으로 규칙 만들기</h2>
+<div class="todo"><b>지금 할 일</b><ol><li>질문 버튼을 하나 눌러요. 생물이 <b style="display:inline;color:var(--yes);font:inherit;font-weight:700">예</b>와 <b style="display:inline;color:var(--no);font:inherit;font-weight:700">아니오</b>로 나뉘어요.</li><li>한쪽에 한 종류만 남으면 <b style="display:inline;font:inherit;font-weight:700">위험 / 안전</b> 결과 버튼을 눌러요.</li><li>섞여 있으면 질문을 하나 더 해요.</li></ol></div>
+<div id="hint" class="hint hide">힌트: 위험한 생물만 모았을 때 많이 보이는 특징은 무엇이었나요? 그 특징을 첫 질문으로 해 보세요.</div>
 <div id="warn" class="hint hide"></div>
 <div id="tree"></div>
+<div class="row" style="margin-top:14px"><button class="btn" id="go3" disabled>규칙 완성! → 테스트하기</button></div>
 </div>
 </section>
 
 <section id="v3" class="hide panel">
-<div class="row" style="justify-content:space-between"><h2>3. 처음 보는 생물로 테스트</h2><span class="stat" id="tProg"></span></div>
-<p class="lead">새로 발견한 생물 8종입니다. 여러분의 AI가 판정한 뒤, 실제 정답과 비교합니다. 이 카드들은 <b>테스트 데이터</b>라서 규칙을 만들 때 쓰지 않았어요.</p>
-<div class="big"><div id="tPic"></div><div><dl class="attrs" id="tAttrs"></dl><ol class="path" id="tPath"></ol><div id="tVerdict"></div>
-<div class="row" style="margin-top:12px"><button class="btn" id="tBtn">정답 확인</button></div></div></div>
+<div class="row" style="justify-content:space-between"><h2>3. 처음 보는 생물로 테스트</h2><span class="badge" style="background:var(--space)" id="tProg"></span></div>
+<div class="todo"><b>지금 할 일</b>새로 발견한 생물이에요. 우리 AI의 판정을 보고 <b style="display:inline;font:inherit;font-weight:700">정답 확인</b>을 눌러요. 이 생물들은 규칙을 만들 때 쓰지 않은 <b style="display:inline;font:inherit;font-weight:700">테스트 데이터</b>예요.</div>
+<div class="big"><div id="tPic"></div><div><div class="chips" id="tAttrs" style="justify-content:flex-start"></div><p class="lab2">AI가 생각한 순서</p><ol class="path" id="tPath"></ol><div class="verdict" id="tVerdict"></div>
+<div class="row" style="margin-top:14px"><button class="btn" id="tBtn">정답 확인</button></div></div></div>
 </section>
 
 <section id="v4" class="hide panel">
 <h2>4. 우리 AI의 성적</h2>
-<p class="lead">처음 보는 생물 8종 중 맞힌 개수입니다. 이 화면을 선생님께 보여 주세요.</p>
-<div class="row" style="gap:18px;align-items:flex-end"><div class="res" id="rBig"></div><div id="rSub" class="stat"></div></div>
-<h3 class="jua" style="font-size:20px;margin:18px 0 6px">우리가 만든 규칙</h3><ul id="rRules"></ul>
-<h3 class="jua" style="font-size:20px;margin:18px 0 6px">테스트 결과</h3>
-<div style="overflow-x:auto"><table><thead><tr><th>카드</th><th>AI 판정</th><th>정답</th><th>결과</th></tr></thead><tbody id="rTable"></tbody></table></div>
-<h3 class="jua" style="font-size:20px;margin:18px 0 6px">생각해 보기</h3>
+<div class="todo"><b>지금 할 일</b>이 화면을 모둠 친구, 선생님과 함께 보며 아래 질문에 답해 보세요.</div>
+<div class="row" style="gap:18px;align-items:flex-end"><div class="res" id="rBig"></div><div id="rSub" style="font-size:20px"></div></div>
+<h3>우리가 만든 규칙</h3><ul id="rRules"></ul>
+<h3>테스트 결과</h3>
+<div style="overflow-x:auto"><table><thead><tr><th>생물</th><th>AI 판정</th><th>정답</th><th>결과</th></tr></thead><tbody id="rTable"></tbody></table></div>
+<h3>생각해 보기</h3>
 <ol class="think">
-<li>우리 규칙에서 한 번도 쓰지 않은 특징은 <b id="rUnused"></b>입니다. 이 특징은 왜 필요 없었을까요?</li>
-<li>테스트 카드를 규칙 만들 때 미리 보면 안 되는 이유는 무엇일까요?</li>
-<li>다른 모둠과 질문 순서가 달랐나요? 그래도 둘 다 잘 맞혔다면 왜일까요?</li>
+<li>우리 규칙에서 한 번도 쓰지 않은 특징은 <b id="rUnused"></b>이에요. 왜 필요 없었을까요?</li>
+<li>테스트 생물을 규칙 만들 때 미리 보면 안 되는 이유는 무엇일까요?</li>
+<li>다른 친구와 질문 순서가 달랐나요? 그래도 둘 다 잘 맞혔다면 왜일까요?</li>
 </ol>
 <div class="row" style="margin-top:14px"><button class="btn ghost" id="back2">규칙 다시 보기</button><button class="btn ghost" id="restart">처음부터 다시</button></div>
 </section>
@@ -150,11 +169,14 @@ g+=`<ellipse cx="100" cy="88" rx="56" ry="44" fill="${b}"/><ellipse cx="100" cy=
 if(c.horn)g+=`<path d="M92 50 L100 12 L108 50 Z" fill="#ffd166" stroke="#e0a800" stroke-width="2.5" stroke-linejoin="round"/><path d="M95 38 L105 34 M97 27 L103 24" stroke="#e0a800" stroke-width="2.5" stroke-linecap="round"/>`;
 g+=`<ellipse cx="84" cy="80" rx="11" ry="13" fill="#fff"/><ellipse cx="116" cy="80" rx="11" ry="13" fill="#fff"/><circle cx="86" cy="82" r="6.5" fill="#2b2b2b"/><circle cx="118" cy="82" r="6.5" fill="#2b2b2b"/><circle cx="88.5" cy="79" r="2.2" fill="#fff"/><circle cx="120.5" cy="79" r="2.2" fill="#fff"/><ellipse cx="72" cy="97" rx="7" ry="4" fill="#ff8fab" opacity=".6"/><ellipse cx="128" cy="97" rx="7" ry="4" fill="#ff8fab" opacity=".6"/><path d="M93 98 Q100 105 107 98" stroke="#2b2b2b" stroke-width="2.8" fill="none" stroke-linecap="round"/>`;
 return `<svg viewBox="0 0 200 150" role="img" aria-label="${c.col} 생물"><ellipse cx="100" cy="140" rx="${60*s}" ry="${6*s}" fill="#000" opacity=".1"/><g transform="translate(${100-100*s} ${140-140*s}) scale(${s})">${g}</g></svg>`}
-const desc=c=>`${c.col} · 다리 ${c.legs}개 · 뿔 ${c.horn?"있음":"없음"}<br>${c.big?"큼":"작음"} · 꼬리 ${c.tail?"있음":"없음"}`;
+const chips=c=>`<span class="chip ${c.col==="빨강"?"r":"bl"}">${c.col}</span><span class="chip">다리 ${c.legs}개</span><span class="chip">뿔 ${c.horn?"있음":"없음"}</span><span class="chip">${c.big?"큼":"작음"}</span><span class="chip">꼬리 ${c.tail?"있음":"없음"}</span>`;
 const cls=a=>a==="위험"?"d":"s";
 const $=id=>document.getElementById(id);
 
-$("trainGrid").innerHTML=TRAIN.map(c=>`<div class="cc"><div class="no">${c.no}</div>${svg(c)}<div class="at">${desc(c)}</div><span class="badge ${cls(c.ans)}">${c.ans}</span></div>`).join("");
+let filt="all";
+function drawGrid(){$("trainGrid").innerHTML=TRAIN.filter(c=>filt==="all"||c.ans===filt).map(c=>`<div class="cc ${cls(c.ans)}"><div class="no">${c.no}</div>${svg(c)}<div class="chips">${chips(c)}</div><span class="badge">${c.ans}</span></div>`).join("")}
+$("filters").addEventListener("click",e=>{const b=e.target.closest("button[data-f]");if(!b)return;filt=b.dataset.f;[...$("filters").children].forEach(x=>x.classList.toggle("on",x===b));drawGrid()});
+drawGrid();
 
 let uid=0,root=newNode(),hist=[];
 function newNode(){return{id:++uid,q:null,yes:null,no:null,leaf:null}}
@@ -168,48 +190,50 @@ function used(n,s=new Set()){if(n&&n.q){s.add(n.q);used(n.yes,s);used(n.no,s)}re
 function renderNode(n,cards,path){
  const nd=cards.filter(c=>c.ans==="위험").length,ns=cards.length-nd;
  const th=cards.map(c=>{const p=pred(n,c);const bad=p&&p!==c.ans;return `<div class="th ${cls(c.ans)} ${bad?"bad":""}" title="${c.no}">${svg(c)}${c.no.replace("No.","")}</div>`}).join("");
- const head=`<div class="thumbs">${th||'<span class="empty">이 길로 오는 카드가 없어요</span>'}</div><div class="cnt">위험 ${nd} · 안전 ${ns}</div>`;
- if(n.leaf){return `${head}<div class="leaf"><span class="badge ${cls(n.leaf)}">결과: ${n.leaf}</span><button class="btn ghost sm" data-a="clear" data-id="${n.id}">결과 지우기</button></div>`}
+ const head=`<div class="cnt"><span style="background:var(--danger)">위험 ${nd}</span><span style="background:var(--safe)">안전 ${ns}</span></div><div class="thumbs">${th||'<span class="empty">이 길로 오는 생물이 없어요</span>'}</div>`;
+ if(n.leaf){const wrong=cards.filter(c=>c.ans!==n.leaf).length;
+  return `${head}<div class="leafs"><span class="badge ${cls(n.leaf)}" style="font-size:19px;padding:6px 16px">결과: ${n.leaf}</span><button class="btn ghost sm" data-a="clear" data-id="${n.id}">결과 지우기</button></div>${wrong?`<p class="say" style="color:var(--danger);font-weight:700">빨간 테두리 ${wrong}마리를 틀렸어요. 결과를 지우고 질문을 더 해 볼까요?</p>`:""}`}
  if(!n.q){
-  const opts=F.filter(x=>!path.includes(x.k)).map(x=>`<option value="${x.k}">${x.q}</option>`).join("");
-  const sug=cards.length&&(nd===0||ns===0)?`<div class="cnt" style="margin-top:4px">한 종류만 남았어요! 결과를 정해 보세요.</div>`:"";
-  const qsel=path.length<4&&opts?`<select data-a="ask" data-id="${n.id}" aria-label="질문 고르기"><option value="">질문 추가하기…</option>${opts}</select>`:"";
-  return `${head}${sug}<div class="leaf">${qsel}<button class="btn dk sm" data-a="leaf" data-v="위험" data-id="${n.id}">위험으로 정하기</button><button class="btn sf sm" data-a="leaf" data-v="안전" data-id="${n.id}">안전으로 정하기</button></div>`}
+  const pure=cards.length&&(nd===0||ns===0);
+  const left=F.filter(x=>!path.includes(x.k));
+  const say=!cards.length?"":pure?`<p class="say good">한 종류만 남았어요! 아래에서 ${nd?"위험":"안전"} 결과를 눌러요.</p>`:`<p class="say">위험과 안전이 섞여 있어요. 질문을 골라 더 나눠 봐요.</p>`;
+  const qs=path.length<4&&left.length&&!pure?`<p class="lab2">질문 고르기</p><div class="pick">${left.map(x=>`<button class="btn" data-a="ask" data-q="${x.k}" data-id="${n.id}">${x.q}</button>`).join("")}</div>`:"";
+  return `${head}${say}${qs}<p class="lab2">결과 정하기</p><div class="leafs"><button class="btn dk sm" data-a="leaf" data-v="위험" data-id="${n.id}">위험</button><button class="btn sf sm" data-a="leaf" data-v="안전" data-id="${n.id}">안전</button></div>`}
  const f=FK[n.q],yc=cards.filter(f.f),nc=cards.filter(c=>!f.f(c));
- return `<div class="q"><span class="qq">${f.q}</span><button class="btn ghost sm" data-a="del" data-id="${n.id}">질문 지우기</button></div>
+ return `<div class="qhead"><span class="qq">${f.q}</span><button class="btn ghost sm" data-a="del" data-id="${n.id}">질문 지우기</button></div>
  <div class="br y"><div class="lab">예</div><div class="node">${renderNode(n.yes,yc,[...path,n.q])}</div></div>
  <div class="br n"><div class="lab">아니오</div><div class="node">${renderNode(n.no,nc,[...path,n.q])}</div></div>`}
 
 function draw(){
- const start=!root.q&&!root.leaf?`<p class="empty" style="margin:0 0 8px">첫 번째 질문을 골라 보세요. 16장의 카드가 두 무리로 나뉩니다.</p>`:"";
+ const start=!root.q&&!root.leaf?`<p class="say" style="font-size:18px">첫 번째 질문을 골라 보세요. 16마리가 두 무리로 나뉩니다.</p>`:"";
  $("tree").innerHTML=start+`<div class="node">${renderNode(root,TRAIN,[])}</div>`;
  const acc=TRAIN.filter(c=>pred(root,c)===c.ans).length;
- $("trainAcc").textContent=acc;$("qCount").textContent=qcount(root);
+ $("trainAcc").textContent=acc;$("qCount").textContent=qcount(root);$("accBar").style.width=(acc/16*100)+"%";
  $("go3").disabled=!done(root);$("undoBtn").disabled=!hist.length;
  const w=$("warn");
- if(done(root)&&acc<16){w.textContent=`아직 학습 카드 ${16-acc}장을 틀리고 있어요. 그대로 테스트해도 되지만, 질문을 더 추가하면 더 정확해질 수 있어요.`;w.classList.remove("hide")}
- else if(done(root)){w.textContent="학습 카드 16장을 모두 맞혔어요! 이제 처음 보는 생물로 테스트해 봅시다.";w.classList.remove("hide")}
+ if(done(root)&&acc<16){w.textContent=`아직 ${16-acc}마리를 틀리고 있어요. 그대로 테스트해도 되지만, 질문을 더 하면 더 정확해질 수 있어요.`;w.classList.remove("hide")}
+ else if(done(root)){w.textContent="16마리를 모두 맞혔어요! 이제 처음 보는 생물로 테스트해 봐요.";w.classList.remove("hide")}
  else w.classList.add("hide")}
 
-$("tree").addEventListener("change",e=>{const t=e.target;if(t.dataset.a!=="ask"||!t.value)return;snap();const n=find(root,+t.dataset.id);n.q=t.value;n.yes=newNode();n.no=newNode();draw()});
 $("tree").addEventListener("click",e=>{const t=e.target.closest("button[data-a]");if(!t)return;const n=find(root,+t.dataset.id);if(!n)return;snap();
- if(t.dataset.a==="leaf")n.leaf=t.dataset.v;else if(t.dataset.a==="clear")n.leaf=null;else if(t.dataset.a==="del"){n.q=null;n.yes=null;n.no=null}draw()});
+ const a=t.dataset.a;
+ if(a==="ask"){n.q=t.dataset.q;n.yes=newNode();n.no=newNode()}
+ else if(a==="leaf")n.leaf=t.dataset.v;else if(a==="clear")n.leaf=null;else if(a==="del"){n.q=null;n.yes=null;n.no=null}draw()});
 $("undoBtn").onclick=()=>{if(!hist.length)return;const s=JSON.parse(hist.pop());root=s.root;uid=s.uid;draw()};
 $("resetBtn").onclick=()=>{snap();root=newNode();draw()};
 $("hintBtn").onclick=()=>$("hint").classList.toggle("hide");
 
 let ti=0,results=[],revealed=false;
-function show(v){for(const k of["v1","v2","v3","v4"])$(k).classList.toggle("hide",k!==v);
- [...$("steps").children].forEach((s,i)=>s.classList.toggle("on",i===+v[1]-1));window.scrollTo(0,0)}
+function show(v){const k=+v[1];for(const x of["v1","v2","v3","v4"])$(x).classList.toggle("hide",x!==v);
+ [...$("steps").children].forEach((s,i)=>{s.classList.toggle("on",i===k-1);s.classList.toggle("done",i<k-1)});window.scrollTo(0,0)}
 function tracePath(c){const out=[];let n=root;while(n&&!n.leaf){const f=FK[n.q],r=f.f(c);out.push(`${f.q} → <b>${r?"예":"아니오"}</b>`);n=r?n.yes:n.no}return out}
 function drawTest(){const c=TEST[ti];revealed=false;
- $("tProg").textContent=`${ti+1} / ${TEST.length}`;$("tPic").innerHTML=svg(c);
- $("tAttrs").innerHTML=`<dt>카드</dt><dd>${c.no}</dd><dt>색</dt><dd>${c.col}</dd><dt>다리</dt><dd>${c.legs}개</dd><dt>뿔</dt><dd>${c.horn?"있음":"없음"}</dd><dt>크기</dt><dd>${c.big?"큼":"작음"}</dd><dt>꼬리</dt><dd>${c.tail?"있음":"없음"}</dd>`;
+ $("tProg").textContent=`${ti+1} / ${TEST.length}`;$("tPic").innerHTML=svg(c);$("tAttrs").innerHTML=`<span class="chip">${c.no}</span>`+chips(c);
  const p=pred(root,c);$("tPath").innerHTML=tracePath(c).map(s=>`<li>${s}</li>`).join("");
- $("tVerdict").innerHTML=`AI 판정: <span class="badge ${cls(p)}">${p}</span>`;$("tBtn").textContent="정답 확인"}
+ $("tVerdict").innerHTML=`AI 판정 <span class="badge ${cls(p)}">${p}</span>`;$("tBtn").textContent="정답 확인"}
 $("tBtn").onclick=()=>{const c=TEST[ti];
  if(!revealed){const p=pred(root,c),ok=p===c.ans;results[ti]={c,p,ok};revealed=true;
-  $("tVerdict").innerHTML+=` &nbsp; 실제 정답: <span class="badge ${cls(c.ans)}">${c.ans}</span> &nbsp; <span class="${ok?"ok":"ng"}">${ok?"맞혔어요 O":"틀렸어요 X"}</span>`;
+  $("tVerdict").innerHTML+=` &nbsp; 정답 <span class="badge ${cls(c.ans)}">${c.ans}</span> <span class="ox ${ok?"ok":"ng"}">${ok?"맞았어요! O":"틀렸어요 X"}</span>`;
   $("tBtn").textContent=ti<TEST.length-1?"다음 생물":"결과 보기";return}
  if(ti<TEST.length-1){ti++;drawTest()}else{drawResult();show("v4")}};
 function rules(n,pre){if(!n)return[];if(n.leaf)return[`${pre.length?pre.join(" → "):"모든 생물"} ⇒ <b>${n.leaf}</b>`];const f=FK[n.q];
@@ -222,7 +246,7 @@ function drawResult(){const k=results.filter(r=>r.ok).length;
 $("go2").onclick=()=>{show("v2");draw()};
 $("go3").onclick=()=>{if(!done(root))return;ti=0;results=[];drawTest();show("v3")};
 $("back2").onclick=()=>{show("v2");draw()};
-$("restart").onclick=()=>{root=newNode();hist=[];show("v1")};
+$("restart").onclick=()=>{root=newNode();hist=[];filt="all";drawGrid();show("v1")};
 show("v1");
 }
 </script>
