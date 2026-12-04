@@ -116,6 +116,16 @@ h3{font-size:23px;margin:20px 0 8px}
 .bigleaf{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
 .bigleaf .btn{min-height:64px;font-size:22px}
 .sug{outline:4px solid var(--coral);outline-offset:2px}
+.why{display:flex;gap:10px;align-items:flex-start;border:2px solid var(--line);border-radius:14px;padding:8px 10px;margin-bottom:8px;background:var(--card)}
+.why svg{width:72px;height:54px;flex:none}
+.why .w{flex:1}.why .w p{margin:2px 0 0;font-size:16px;line-height:1.5}
+.tag{display:inline-block;font-weight:700;font-size:15px;padding:2px 10px;border-radius:99px;color:#fff}
+.tag.good{background:var(--safe)}.tag.luck{background:#c77700}.tag.bad{background:var(--danger)}
+.sumrow{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+@media(max-width:600px){.cmp{grid-template-columns:1fr}}
+.guess{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.guess .btn{min-height:60px;font-size:21px}
 .hide{display:none}
 @media(max-width:600px){.big{grid-template-columns:1fr}.top h1{max-width:80%;font-size:24px}.planet{width:110px;height:110px;right:-34px;top:-26px;opacity:.5}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.br{padding-left:6px}.node{padding:9px}}
 </style>
@@ -124,7 +134,7 @@ h3{font-size:23px;margin:20px 0 8px}
 <header class="top">
 <svg class="planet" viewBox="0 0 200 200" aria-hidden="true"><circle cx="40" cy="30" r="1.6" fill="#fff"/><circle cx="20" cy="120" r="1.2" fill="#fff"/><circle cx="120" cy="110" r="64" fill="#ff8a6b"/><circle cx="104" cy="90" r="14" fill="#e86a50"/><circle cx="146" cy="134" r="10" fill="#e86a50"/><ellipse cx="120" cy="114" rx="96" ry="18" fill="none" stroke="#ffd166" stroke-width="5" transform="rotate(-14 120 114)"/></svg>
 <h1>행성 X 탐사대: 위험한 생물을 찾는 AI 만들기</h1>
-<div class="steps" id="steps"><span><b>1</b>관찰</span><span><b>2</b>규칙 만들기</span><span><b>3</b>테스트</span><span><b>4</b>결과</span></div>
+<div class="steps" id="steps"><span><b>1</b>관찰</span><span><b>2</b>규칙 만들기</span><span><b>3</b>테스트</span><span><b>4</b>결과·이유</span></div>
 </header>
 <main>
 <section id="v1" class="panel">
@@ -143,7 +153,8 @@ h3{font-size:23px;margin:20px 0 8px}
 </div></div>
 <div class="panel">
 <h2>2. 질문으로 규칙 만들기</h2>
-<div class="todo"><b>지금 할 일</b><ol><li>아래 <b style="display:inline;font:inherit;font-weight:700">‘지금 나눌 무리’</b>를 보고 질문 버튼을 눌러요.</li><li>한 종류만 남으면 <b style="display:inline;font:inherit;font-weight:700">위험 / 안전</b> 결과를 눌러요.</li><li>위의 나무 그림에서 상자를 누르면 그 무리로 이동해요.</li></ol></div>
+<div class="todo"><b>지금 할 일</b><ol><li>아래 <b style="display:inline;font:inherit;font-weight:700">‘지금 나눌 무리’</b>를 보고 질문 버튼을 눌러요.</li><li>한 종류만 남으면 <b style="display:inline;font:inherit;font-weight:700">위험 / 안전</b> 결과를 눌러요.</li><li>위의 나무 그림에서 상자를 누르면 그 무리로 이동해요.</li><li><b style="display:inline;font:inherit;font-weight:700">16마리를 모두 맞혀야</b> 테스트로 넘어갈 수 있어요.</li></ol></div>
+<div id="r2note" class="hint hide"></div>
 <div id="hint" class="hint hide">힌트: 위험한 생물만 모았을 때 많이 보이는 특징은 무엇이었나요? 그 특징을 첫 질문으로 해 보세요.</div>
 <div id="warn" class="hint hide"></div>
 <p class="lab2">우리가 만드는 질문 나무</p><div class="treewrap" id="treeWrap"></div>
@@ -153,26 +164,29 @@ h3{font-size:23px;margin:20px 0 8px}
 </section>
 
 <section id="v3" class="hide panel">
-<div class="row" style="justify-content:space-between"><h2>3. 처음 보는 생물로 테스트</h2><span class="badge" style="background:var(--space)" id="tProg"></span></div>
-<div class="todo"><b>지금 할 일</b>새로 발견한 생물이에요. 우리 AI의 판정을 보고 <b style="display:inline;font:inherit;font-weight:700">정답 확인</b>을 눌러요. 이 생물들은 규칙을 만들 때 쓰지 않은 <b style="display:inline;font:inherit;font-weight:700">테스트 데이터</b>예요.</div>
-<div class="big"><div id="tPic"></div><div><div class="chips" id="tAttrs" style="justify-content:flex-start"></div><p class="lab2">AI가 생각한 순서</p><ol class="path" id="tPath"></ol><div class="verdict" id="tVerdict"></div>
-<div class="row" style="margin-top:14px"><button class="btn" id="tBtn">정답 확인</button></div></div></div>
+<div class="row" style="justify-content:space-between"><h2 id="tTitle">3. 처음 보는 생물로 테스트</h2><span class="badge" style="background:var(--space)" id="tProg"></span></div>
+<div class="todo"><b>지금 할 일</b><ol><li>우리 질문 나무를 따라가 보고, AI가 뭐라고 판정할지 <b style="display:inline;font:inherit;font-weight:700">먼저 예상</b>해요.</li><li>예상을 누르면 AI의 생각 순서와 실제 정답이 나와요.</li></ol>이 생물들은 규칙을 만들 때 쓰지 않은 <b style="display:inline;font:inherit;font-weight:700">테스트 데이터</b>예요.</div>
+<div class="big"><div id="tPic"></div><div><div class="chips" id="tAttrs" style="justify-content:flex-start"></div>
+<div id="tAsk"></div><ol class="path" id="tPath"></ol><div class="verdict" id="tVerdict"></div>
+<div class="row" style="margin-top:14px"><button class="btn hide" id="tBtn">다음 생물</button></div></div></div>
 </section>
 
 <section id="v4" class="hide panel">
-<h2>4. 우리 AI의 성적</h2>
-<div class="todo"><b>지금 할 일</b>이 화면을 모둠 친구, 선생님과 함께 보며 아래 질문에 답해 보세요.</div>
+<h2 id="rTitle">4. 결과와 그 이유</h2>
+<div class="todo"><b>지금 할 일</b><ol><li>점수만 보지 말고 <b style="display:inline;font:inherit;font-weight:700">왜 맞았는지, 왜 틀렸는지</b> 읽어 보세요.</li><li><b style="display:inline;font:inherit;font-weight:700">정답 규칙 보기</b>를 눌러 우리 규칙과 비교해요.</li><li id="rTodo3">규칙을 고쳐서 <b style="display:inline;font:inherit;font-weight:700">2차 도전</b>을 해 봐요.</li></ol></div>
 <div class="row" style="gap:18px;align-items:flex-end"><div class="res" id="rBig"></div><div id="rSub" style="font-size:20px"></div></div>
-<h3>우리가 만든 규칙</h3><ul id="rRules"></ul>
-<h3>테스트 결과</h3>
-<div style="overflow-x:auto"><table><thead><tr><th>생물</th><th>AI 판정</th><th>정답</th><th>결과</th></tr></thead><tbody id="rTable"></tbody></table></div>
+<div class="sumrow" id="rSum"></div>
+<h3>왜 이 점수일까?</h3><div id="rWhy"></div>
+<h3>우리 규칙과 정답 규칙</h3>
+<div class="cmp"><div><p class="lab2">우리가 만든 질문 나무</p><div class="treewrap" id="rTree"></div></div>
+<div><p class="lab2">정답 규칙</p><div id="hidBox"><button class="btn" id="hidBtn">정답 규칙 보기</button></div></div></div>
 <h3>생각해 보기</h3>
 <ol class="think">
 <li>우리 규칙에서 한 번도 쓰지 않은 특징은 <b id="rUnused"></b>이에요. 왜 필요 없었을까요?</li>
+<li>‘운 좋게 맞힘’이 있었다면, 새로운 생물에서도 계속 맞을까요?</li>
 <li>테스트 생물을 규칙 만들 때 미리 보면 안 되는 이유는 무엇일까요?</li>
-<li>다른 친구와 질문 순서가 달랐나요? 그래도 둘 다 잘 맞혔다면 왜일까요?</li>
 </ol>
-<div class="row" style="margin-top:14px"><button class="btn ghost" id="back2">규칙 다시 보기</button><button class="btn ghost" id="restart">처음부터 다시</button></div>
+<div class="row" style="margin-top:14px"><button class="btn" id="retry">규칙 고쳐서 2차 도전</button><button class="btn ghost" id="restart">처음부터 다시</button></div>
 </section>
 </main>
 
@@ -180,6 +194,11 @@ h3{font-size:23px;margin:20px 0 8px}
 {
 const TRAIN=[["빨강",2,1,1,1,"위험"],["파랑",4,1,1,0,"위험"],["빨강",4,1,0,1,"안전"],["파랑",2,1,0,0,"안전"],["빨강",2,0,0,0,"위험"],["빨강",4,0,1,1,"위험"],["파랑",2,0,1,1,"안전"],["파랑",4,0,0,0,"안전"],["파랑",2,1,1,1,"위험"],["빨강",4,1,1,0,"위험"],["파랑",4,1,0,1,"안전"],["빨강",2,1,0,0,"안전"],["빨강",4,0,0,1,"위험"],["빨강",2,0,1,0,"위험"],["파랑",4,0,1,0,"안전"],["파랑",2,0,0,1,"안전"]].map((a,i)=>mk(a,"No."+(i+1)));
 const TEST=[["빨강",2,1,1,0,"위험"],["파랑",4,1,1,1,"위험"],["빨강",2,1,0,1,"안전"],["파랑",2,1,0,1,"안전"],["빨강",2,0,0,1,"위험"],["파랑",2,0,1,0,"안전"],["빨강",4,0,1,0,"위험"],["파랑",4,0,0,1,"안전"]].map((a,i)=>mk(a,"T"+(i+1)));
+const RULE=c=>(c.horn&&c.big)||(!c.horn&&c.col==="빨강")?"위험":"안전";
+const KEY=c=>c.horn+c.col+c.legs+c.big+c.tail;
+const TEST2=(()=>{const seen=new Set([...TRAIN,...TEST].map(KEY)),o=[];for(const col of["빨강","파랑"])for(const legs of[2,4])for(const horn of[1,0])for(const big of[1,0])for(const tail of[1,0]){const c={col,legs,horn,big,tail};if(!seen.has(KEY(c)))o.push(c)}
+ const ord=[0,7,2,5,4,3,6,1];return ord.map((i,j)=>({...o[i],no:"N"+(j+1),ans:RULE(o[i])}))})();
+const HID={id:-1,q:"horn",yes:{id:-2,q:"big",yes:{id:-3,leaf:"위험"},no:{id:-4,leaf:"안전"}},no:{id:-5,q:"col",yes:{id:-6,leaf:"위험"},no:{id:-7,leaf:"안전"}}};
 function mk(a,no){return{no,col:a[0],legs:a[1],horn:a[2],big:a[3],tail:a[4],ans:a[5]}}
 const F=[{k:"col",q:"빨간색인가?",t:"빨간색?",f:c=>c.col==="빨강",n:"색"},{k:"legs",q:"다리가 4개인가?",t:"다리 4개?",f:c=>c.legs===4,n:"다리"},{k:"horn",q:"뿔이 있는가?",t:"뿔 있음?",f:c=>!!c.horn,n:"뿔"},{k:"big",q:"몸집이 큰가?",t:"몸집 큼?",f:c=>!!c.big,n:"크기"},{k:"tail",q:"꼬리가 있는가?",t:"꼬리 있음?",f:c=>!!c.tail,n:"꼬리"}];
 const FK=Object.fromEntries(F.map(x=>[x.k,x]));
@@ -219,12 +238,12 @@ function lay(n,d,x0,cards,path,out,edges,par,lab){const w=lc(n)*CW,cx=x0+w/2,y=d
  if(par)edges.push({x1:par.cx,y1:par.y,x2:cx,y2:y,lab});
  if(n.q){const f=FK[n.q];lay(n.yes,d+1,x0,cards.filter(f.f),[...path,{q:n.q,a:1}],out,edges,it,"예");lay(n.no,d+1,x0+lc(n.yes)*CW,cards.filter(c=>!f.f(c)),[...path,{q:n.q,a:0}],out,edges,it,"아니오")}}
 let items=[];
-function drawTree(){const out=[],edges=[];lay(root,0,0,TRAIN,[],out,edges,null,"");items=out;
- const W=Math.max(lc(root)*CW,240),H=(depth(root)+1)*LH;let g="";
+function treeSVG(rt,fid){const out=[],edges=[];lay(rt,0,0,TRAIN,[],out,edges,null,"");
+ const W=Math.max(lc(rt)*CW,240),H=(depth(rt)+1)*LH;let g="";
  for(const e of edges){const cy=(e.y1+e.y2)/2+4,mx=e.x1+(e.x2-e.x1)*.78,my=e.y1+(e.y2-e.y1)*.66,c=e.lab==="예"?"#2f6fe4":"#7a8099";
   g+=`<path d="M${e.x1} ${e.y1+22} C ${e.x1} ${cy}, ${e.x2} ${cy}, ${e.x2} ${e.y2-22}" stroke="${c}" stroke-width="4" fill="none"/>`;
   g+=`<rect x="${mx-(e.lab==="예"?20:30)}" y="${my-13}" width="${e.lab==="예"?40:60}" height="26" rx="13" fill="${c}"/><text x="${mx}" y="${my+6}" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">${e.lab}</text>`}
- for(const it of out){const n=it.n,w=CW-16,x=it.cx-w/2,y=it.y-22,f=focus===n.id;let fill,stroke,txt,tc="#1b1d29",dash="";
+ for(const it of out){const n=it.n,w=CW-16,x=it.cx-w/2,y=it.y-22,f=fid===n.id;let fill,stroke,txt,tc="#1b1d29",dash="";
   const nd=it.cards.filter(c=>c.ans==="위험").length,ns=it.cards.length-nd;
   if(n.q){fill="#fff1b8";stroke="#e0b400";txt=FK[n.q].t}
   else if(n.leaf){fill=n.leaf==="위험"?"#d32f2f":"#2e7d32";stroke=fill;txt=n.leaf+" "+it.cards.length;tc="#fff"}
@@ -234,10 +253,11 @@ function drawTree(){const out=[],edges=[];lay(root,0,0,TRAIN,[],out,edges,null,"
   if(wrong)g+=`<text x="${it.cx}" y="${it.y+40}" text-anchor="middle" font-size="13" font-weight="700" fill="#d32f2f">틀림 ${wrong}마리</text>`;
   if(!n.q&&!n.leaf&&it.cards.length)g+=`<text x="${it.cx}" y="${it.y+40}" text-anchor="middle" font-size="13" font-weight="700"><tspan fill="#d32f2f">위험 ${nd}</tspan><tspan fill="#5b6176"> · </tspan><tspan fill="#2e7d32">안전 ${ns}</tspan></text>`;
   g+=`</g>`}
- $("treeWrap").innerHTML=`<svg style="width:100%;max-width:${W*1.2}px;min-width:${lc(root)*84}px;height:auto" viewBox="0 0 ${W} ${H}" role="img" aria-label="질문 나무">${g}</svg>`}
+ return{out,svg:`<svg style="width:100%;max-width:${W*1.2}px;min-width:${lc(rt)*84}px;height:auto" viewBox="0 0 ${W} ${H}" role="img" aria-label="질문 나무">${g}</svg>`}}
+function drawTree(){const r=treeSVG(root,focus);items=r.out;$("treeWrap").innerHTML=r.svg}
 function thumbs(cards,n){return `<div class="thumbs">${cards.map(c=>{const p=pred(root,c);const bad=p&&p!==c.ans;return `<div class="th ${cls(c.ans)} ${bad?"bad":""}">${svg(c)}${c.no.replace("No.","")}</div>`}).join("")||'<span class="empty">이 길로 오는 생물이 없어요</span>'}</div>`}
 function drawFocus(){const el=$("focus");const it=items.find(x=>x.n.id===focus);
- if(!it){el.innerHTML=done(root)?`<div class="focus" style="border-color:var(--safe)"><h3>질문 나무 완성!</h3><p class="say">아래 버튼을 눌러 처음 보는 생물로 테스트해요. 나무의 상자를 누르면 다시 고칠 수 있어요.</p></div>`:"";return}
+ if(!it){el.innerHTML=done(root)&&TRAIN.every(c=>pred(root,c)===c.ans)?`<div class="focus" style="border-color:var(--safe)"><h3>질문 나무 완성!</h3><p class="say">아래 버튼을 눌러 처음 보는 생물로 테스트해요. 나무의 상자를 누르면 다시 고칠 수 있어요.</p></div>`:"";return}
  const n=it.n,cards=it.cards,nd=cards.filter(c=>c.ans==="위험").length,ns=cards.length-nd;
  const crumb=it.path.length?it.path.map(p=>`<span>${FK[p.q].q}</span><span class="${p.a?"y":"n"}">${p.a?"예":"아니오"}</span>`).join("→"):"<span>처음: 생물 16마리 전체</span>";
  let body="";
@@ -254,9 +274,9 @@ function draw(){if(focus==null||!find(root,focus)){const p=pending(root);focus=p
  drawTree();drawFocus();
  const acc=TRAIN.filter(c=>pred(root,c)===c.ans).length;
  $("trainAcc").textContent=acc;$("qCount").textContent=qcount(root);$("accBar").style.width=(acc/16*100)+"%";
- $("go3").disabled=!done(root);$("undoBtn").disabled=!hist.length;
+ $("go3").disabled=!(done(root)&&acc===16);$("undoBtn").disabled=!hist.length;
  const w=$("warn");
- if(done(root)&&acc<16){w.textContent=`아직 ${16-acc}마리를 틀리고 있어요. 그대로 테스트해도 되지만, 질문을 더 하면 더 정확해질 수 있어요.`;w.classList.remove("hide")}
+ if(done(root)&&acc<16){w.textContent=`아직 ${16-acc}마리를 틀리고 있어요. 16마리를 모두 맞혀야 테스트할 수 있어요. 빨간 테두리 생물을 찾아 질문을 더 해 봐요.`;w.classList.remove("hide")}
  else if(done(root)){w.textContent="16마리를 모두 맞혔어요! 이제 처음 보는 생물로 테스트해 봐요.";w.classList.remove("hide")}
  else w.classList.add("hide")}
 $("treeWrap").addEventListener("click",e=>{const g=e.target.closest("g.tn");if(!g)return;focus=+g.dataset.id;draw();$("focus").scrollIntoView({behavior:"smooth",block:"start"})});
@@ -271,30 +291,48 @@ $("undoBtn").onclick=()=>{if(!hist.length)return;const s=JSON.parse(hist.pop());
 $("resetBtn").onclick=()=>{snap();root=newNode();focus=null;draw()};
 $("hintBtn").onclick=()=>$("hint").classList.toggle("hide");
 
-let ti=0,results=[],revealed=false;
+let ti=0,results=[],round=1,res1=null,TS=TEST;
 function show(v){const k=+v[1];for(const x of["v1","v2","v3","v4"])$(x).classList.toggle("hide",x!==v);
  [...$("steps").children].forEach((s,i)=>{s.classList.toggle("on",i===k-1);s.classList.toggle("done",i<k-1)});window.scrollTo(0,0)}
-function tracePath(c){const out=[];let n=root;while(n&&!n.leaf){const f=FK[n.q],r=f.f(c);out.push(`${f.q} → <b>${r?"예":"아니오"}</b>`);n=r?n.yes:n.no}return out}
-function drawTest(){const c=TEST[ti];revealed=false;
- $("tProg").textContent=`${ti+1} / ${TEST.length}`;$("tPic").innerHTML=svg(c);$("tAttrs").innerHTML=`<span class="chip">${c.no}</span>`+chips(c);
- const p=pred(root,c);$("tPath").innerHTML=tracePath(c).map(s=>`<li>${s}</li>`).join("");
- $("tVerdict").innerHTML=`AI 판정 <span class="badge ${cls(p)}">${p}</span>`;$("tBtn").textContent="정답 확인"}
-$("tBtn").onclick=()=>{const c=TEST[ti];
- if(!revealed){const p=pred(root,c),ok=p===c.ans;results[ti]={c,p,ok};revealed=true;
-  $("tVerdict").innerHTML+=` &nbsp; 정답 <span class="badge ${cls(c.ans)}">${c.ans}</span> <span class="ox ${ok?"ok":"ng"}">${ok?"맞았어요! O":"틀렸어요 X"}</span>`;
-  $("tBtn").textContent=ti<TEST.length-1?"다음 생물":"결과 보기";return}
- if(ti<TEST.length-1){ti++;drawTest()}else{drawResult();show("v4")}};
-function rules(n,pre){if(!n)return[];if(n.leaf)return[`${pre.length?pre.join(" → "):"모든 생물"} ⇒ <b>${n.leaf}</b>`];const f=FK[n.q];
- return[...rules(n.yes,[...pre,f.q.replace("?","")+" 예"]),...rules(n.no,[...pre,f.q.replace("?","")+" 아니오"])]}
-function drawResult(){const k=results.filter(r=>r.ok).length;
- $("rBig").textContent=`${k}/8`;$("rSub").innerHTML=`정확도 <b>${Math.round(k/8*100)}%</b><br>질문 ${qcount(root)}개 사용`;
- $("rRules").innerHTML=rules(root,[]).map(s=>`<li>${s}</li>`).join("");
- $("rTable").innerHTML=results.map(r=>`<tr><td>${r.c.no}</td><td>${r.p}</td><td>${r.c.ans}</td><td class="${r.ok?"ok":"ng"}">${r.ok?"O":"X"}</td></tr>`).join("");
- const u=used(root),un=F.filter(x=>!u.has(x.k)).map(x=>x.n);$("rUnused").textContent=un.length?un.join(", "):"없음(모든 특징을 사용함)"}
+function trace(c){const out=[];let n=root;while(n&&!n.leaf){const f=FK[n.q],r=f.f(c);out.push({k:n.q,r});n=r?n.yes:n.no}return out}
+function drawTest(){const c=TS[ti];
+ $("tTitle").textContent=round===1?"3. 처음 보는 생물로 테스트":"3. 2차 도전 테스트 (또 다른 새 생물)";
+ $("tProg").textContent=`${ti+1} / ${TS.length}`;$("tPic").innerHTML=svg(c);$("tAttrs").innerHTML=`<span class="chip">${c.no}</span>`+chips(c);
+ $("tAsk").innerHTML=`<p class="lab2" style="font-size:18px">우리 나무를 따라가면 AI는 뭐라고 할까?</p><div class="guess"><button class="btn dk" data-g="위험">위험</button><button class="btn sf" data-g="안전">안전</button></div>`;
+ $("tPath").innerHTML="";$("tVerdict").innerHTML="";$("tBtn").classList.add("hide")}
+$("tAsk").addEventListener("click",e=>{const b=e.target.closest("button[data-g]");if(!b)return;const c=TS[ti],g=b.dataset.g,p=pred(root,c),ok=p===c.ans,tr=trace(c);
+ results[ti]={c,p,ok,g,feats:tr.map(x=>x.k)};
+ $("tAsk").innerHTML=`<p class="say" style="font-size:17px">내 예상: <b>${g}</b> — ${g===p?"AI 판정과 같아요. 나무를 잘 따라갔어요!":"AI 판정과 달라요. 아래 순서를 다시 따라가 봐요."}</p><p class="lab2">AI가 생각한 순서</p>`;
+ $("tPath").innerHTML=tr.map(x=>`<li>${FK[x.k].q} → <b>${x.r?"예":"아니오"}</b></li>`).join("");
+ $("tVerdict").innerHTML=`AI 판정 <span class="badge ${cls(p)}">${p}</span> 실제 정답 <span class="badge ${cls(c.ans)}">${c.ans}</span> <span class="ox ${ok?"ok":"ng"}">${ok?"맞았어요! O":"틀렸어요 X"}</span>`;
+ $("tBtn").textContent=ti<TS.length-1?"다음 생물":"결과와 이유 보기";$("tBtn").classList.remove("hide")});
+$("tBtn").onclick=()=>{if(ti<TS.length-1){ti++;drawTest()}else{drawResult();show("v4")}};
+function explain(r){const c=r.c,P=new Set(r.feats),key=c.horn?["horn","big"]:["horn","col"],miss=key.filter(k=>!P.has(k)),irr=[...P].filter(k=>k==="legs"||k==="tail");
+ const nm=a=>a.map(k=>"‘"+FK[k].n+"’").join(", ");const keyTxt=c.horn?`뿔 있음 + ${c.big?"몸집 큼":"몸집 작음"}`:`뿔 없음 + ${c.col}`;
+ let kind,tag,msg;
+ if(r.ok&&!miss.length){kind="good";tag="제대로 맞힘";msg=`이 생물을 가르는 특징(${keyTxt})을 모두 확인해서 맞혔어요.`}
+ else if(r.ok){kind="luck";tag="운 좋게 맞힘";msg=`맞았지만 이 생물을 가르는 특징 중 ${nm(miss)}을(를) 확인하지 않았어요. 다른 생물이었다면 틀렸을 수 있어요.`}
+ else{kind="bad";tag="틀림";msg=`이 생물을 가르는 특징은 ${keyTxt}이에요. ${miss.length?`우리 규칙은 ${nm(miss)} 질문을 하지 않았어요.`:"필요한 질문은 했지만 결과를 다르게 정했어요."}`}
+ if(irr.length)msg+=` ${nm(irr)}은(는) 위험과 관계없는 특징이에요.`;
+ return{kind,tag,msg}}
+function drawResult(){const k=results.filter(r=>r.ok).length,ex=results.map(explain);
+ const cnt=t=>ex.filter(e=>e.kind===t).length;
+ $("rTitle").textContent=round===1?"4. 결과와 그 이유":"4. 2차 도전 결과와 그 이유";
+ $("rBig").textContent=`${k}/8`;
+ $("rSub").innerHTML=round===2&&res1!=null?`1차 <b>${res1}/8</b> → 2차 <b>${k}/8</b><br>질문 ${qcount(root)}개 사용`:`정확도 <b>${Math.round(k/8*100)}%</b><br>질문 ${qcount(root)}개 사용`;
+ $("rSum").innerHTML=`<span class="tag good">제대로 맞힘 ${cnt("good")}</span><span class="tag luck">운 좋게 맞힘 ${cnt("luck")}</span><span class="tag bad">틀림 ${cnt("bad")}</span>`;
+ $("rWhy").innerHTML=results.map((r,i)=>`<div class="why">${svg(r.c)}<div class="w"><b>${r.c.no}</b> <span class="tag ${ex[i].kind}">${ex[i].tag}</span> <span class="lab2">AI ${r.p} / 정답 ${r.c.ans}</span><p>${ex[i].msg}</p></div></div>`).join("");
+ $("rTree").innerHTML=treeSVG(root,null).svg;
+ $("hidBox").innerHTML=`<button class="btn" id="hidBtn">정답 규칙 보기</button>`;
+ const u=used(root),un=F.filter(x=>!u.has(x.k)).map(x=>x.n);$("rUnused").textContent=un.length?un.join(", "):"없음(모든 특징을 사용함)";
+ $("retry").classList.toggle("hide",round!==1);$("rTodo3").classList.toggle("hide",round!==1)}
+$("hidBox").addEventListener("click",e=>{if(!e.target.closest("#hidBtn"))return;
+ $("hidBox").innerHTML=`<div class="treewrap">${treeSVG(HID,null).svg}</div><p class="say">정답을 가르는 특징은 <b>뿔, 몸집, 색</b> 세 가지예요. <b>다리와 꼬리</b>는 위험과 관계없어요.</p>`});
+$("retry").onclick=()=>{res1=results.filter(r=>r.ok).length;round=2;TS=TEST2;
+ const n=$("r2note");n.textContent=`2차 도전: 정답 규칙과 비교해서 우리 나무를 고쳐 보세요. 이번에는 또 다른 새 생물 8마리로 테스트해요. (1차 점수 ${res1}/8)`;n.classList.remove("hide");show("v2");draw()};
 $("go2").onclick=()=>{show("v2");draw()};
 $("go3").onclick=()=>{if(!done(root))return;ti=0;results=[];drawTest();show("v3")};
-$("back2").onclick=()=>{show("v2");draw()};
-$("restart").onclick=()=>{root=newNode();hist=[];focus=null;filt="all";drawGrid();show("v1")};
+$("restart").onclick=()=>{root=newNode();hist=[];focus=null;filt="all";round=1;res1=null;TS=TEST;$("r2note").classList.add("hide");drawGrid();show("v1")};
 show("v1");
 }
 </script>
