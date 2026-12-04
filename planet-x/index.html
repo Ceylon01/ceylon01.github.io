@@ -100,6 +100,7 @@ td,th{border-bottom:1px solid var(--line);padding:8px 6px;text-align:center}
 h3{font-size:23px;margin:20px 0 8px}
 .treewrap{overflow-x:auto;margin:6px -4px 14px;padding:4px;border-radius:16px;background:var(--bg)}
 .treewrap svg{display:block}
+.treehint{font-size:14px;color:var(--mute);margin:-8px 0 12px}
 .tn{cursor:pointer}
 .focus{border:3px solid var(--coral);border-radius:20px;padding:14px;background:var(--card)}
 .focus h3{margin:0 0 8px;font-size:24px}
@@ -157,7 +158,7 @@ h3{font-size:23px;margin:20px 0 8px}
 <div id="r2note" class="hint hide"></div>
 <div id="hint" class="hint hide">힌트: 위험한 생물만 모았을 때 많이 보이는 특징은 무엇이었나요? 그 특징을 첫 질문으로 해 보세요.</div>
 <div id="warn" class="hint hide"></div>
-<p class="lab2">우리가 만드는 질문 나무</p><div class="treewrap" id="treeWrap"></div>
+<p class="lab2">우리가 만드는 질문 나무</p><div class="treewrap" id="treeWrap"></div><p class="treehint" id="treeHint"></p>
 <div id="focus"></div>
 <div class="row" style="margin-top:14px"><button class="btn" id="go3" disabled>규칙 완성! → 테스트하기</button></div>
 </div>
@@ -253,8 +254,10 @@ function treeSVG(rt,fid){const out=[],edges=[];lay(rt,0,0,TRAIN,[],out,edges,nul
   if(wrong)g+=`<text x="${it.cx}" y="${it.y+40}" text-anchor="middle" font-size="13" font-weight="700" fill="#d32f2f">틀림 ${wrong}마리</text>`;
   if(!n.q&&!n.leaf&&it.cards.length)g+=`<text x="${it.cx}" y="${it.y+40}" text-anchor="middle" font-size="13" font-weight="700"><tspan fill="#d32f2f">위험 ${nd}</tspan><tspan fill="#5b6176"> · </tspan><tspan fill="#2e7d32">안전 ${ns}</tspan></text>`;
   g+=`</g>`}
- return{out,svg:`<svg style="width:100%;max-width:${W*1.2}px;min-width:${lc(rt)*84}px;height:auto" viewBox="0 0 ${W} ${H}" role="img" aria-label="질문 나무">${g}</svg>`}}
-function drawTree(){const r=treeSVG(root,focus);items=r.out;$("treeWrap").innerHTML=r.svg}
+ return{out,svg:`<svg style="width:100%;max-width:${W*1.2}px;min-width:${lc(rt)*66}px;height:auto" viewBox="0 0 ${W} ${H}" role="img" aria-label="질문 나무">${g}</svg>`}}
+function drawTree(){const r=treeSVG(root,focus);items=r.out;const w=$("treeWrap");w.innerHTML=r.svg;
+ const it=items.find(x=>x.n.id===focus),W=Math.max(lc(root)*CW,240);
+ if(it&&w.scrollWidth>w.clientWidth){w.scrollLeft=it.cx/W*w.scrollWidth-w.clientWidth/2}}
 function thumbs(cards,n){return `<div class="thumbs">${cards.map(c=>{const p=pred(root,c);const bad=p&&p!==c.ans;return `<div class="th ${cls(c.ans)} ${bad?"bad":""}">${svg(c)}${c.no.replace("No.","")}</div>`}).join("")||'<span class="empty">이 길로 오는 생물이 없어요</span>'}</div>`}
 function drawFocus(){const el=$("focus");const it=items.find(x=>x.n.id===focus);
  if(!it){el.innerHTML=done(root)&&TRAIN.every(c=>pred(root,c)===c.ans)?`<div class="focus" style="border-color:var(--safe)"><h3>질문 나무 완성!</h3><p class="say">아래 버튼을 눌러 처음 보는 생물로 테스트해요. 나무의 상자를 누르면 다시 고칠 수 있어요.</p></div>`:"";return}
@@ -268,10 +271,10 @@ function drawFocus(){const el=$("focus");const it=items.find(x=>x.n.id===focus);
  else{const pure=cards.length&&(nd===0||ns===0),sug=nd?"위험":"안전";const left=F.filter(x=>!it.path.some(p=>p.q===x.k));
   body=`<div class="bigcnt"><span style="background:var(--danger)">위험 ${nd}</span><span style="background:var(--safe)">안전 ${ns}</span></div>${thumbs(cards)}`;
   if(pure)body+=`<p class="say good" style="font-size:19px">한 종류만 남았어요! ‘${sug}’을 눌러요.</p><div class="bigleaf"><button class="btn dk ${sug==="위험"?"sug":""}" data-a="leaf" data-v="위험" data-id="${n.id}">위험</button><button class="btn sf ${sug==="안전"?"sug":""}" data-a="leaf" data-v="안전" data-id="${n.id}">안전</button></div>`;
-  else body+=`<p class="say" style="font-size:18px">위험과 안전이 섞여 있어요. 어떤 질문으로 나눌까요?</p>${left.length&&it.path.length<4?`<div class="pick">${left.map(x=>`<button class="btn" data-a="ask" data-q="${x.k}" data-id="${n.id}">${x.q}</button>`).join("")}</div>`:""}<p class="lab2" style="margin-top:12px">그래도 결과를 정하려면</p><div class="leafs"><button class="btn dk sm" data-a="leaf" data-v="위험" data-id="${n.id}">위험</button><button class="btn sf sm" data-a="leaf" data-v="안전" data-id="${n.id}">안전</button></div>`}
+  else body+=`<p class="say" style="font-size:18px">위험과 안전이 섞여 있어요. 어떤 질문으로 나눌까요?</p>${qcount(root)>=5?`<p class="say" style="color:#c77700;font-weight:700">질문이 많아지고 있어요. 첫 질문을 바꾸면 나무가 더 간단해질 수 있어요. (‘처음부터’ 또는 맨 위 상자를 눌러 질문 지우기)</p>`:""}${left.length?`<div class="pick">${left.map(x=>`<button class="btn" data-a="ask" data-q="${x.k}" data-id="${n.id}">${x.q}</button>`).join("")}</div>`:""}<p class="lab2" style="margin-top:12px">그래도 결과를 정하려면</p><div class="leafs"><button class="btn dk sm" data-a="leaf" data-v="위험" data-id="${n.id}">위험</button><button class="btn sf sm" data-a="leaf" data-v="안전" data-id="${n.id}">안전</button></div>`}
  el.innerHTML=`<div class="focus"><h3>${n.q?"이 질문으로 나눈 결과":n.leaf?"결과를 정한 무리":"지금 나눌 무리"}</h3><div class="crumb">${crumb}</div>${body}</div>`}
 function draw(){if(focus==null||!find(root,focus)){const p=pending(root);focus=p?p.id:null}
- drawTree();drawFocus();
+ drawTree();drawFocus();{const w=$("treeWrap");$("treeHint").textContent=w.scrollWidth>w.clientWidth+4?"나무가 넓어요. 옆으로 밀어서 전체를 볼 수 있어요.":""}
  const acc=TRAIN.filter(c=>pred(root,c)===c.ans).length;
  $("trainAcc").textContent=acc;$("qCount").textContent=qcount(root);$("accBar").style.width=(acc/16*100)+"%";
  $("go3").disabled=!(done(root)&&acc===16);$("undoBtn").disabled=!hist.length;
