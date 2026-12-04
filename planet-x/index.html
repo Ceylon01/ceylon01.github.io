@@ -127,6 +127,7 @@ h3{font-size:23px;margin:20px 0 8px}
 @media(max-width:600px){.cmp{grid-template-columns:1fr}}
 .guess{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
 .guess .btn{min-height:60px;font-size:21px}
+.tm{display:inline-block;font-family:"Noto Sans KR",sans-serif;font-size:15px;font-weight:700;background:var(--space);color:#fff;border-radius:99px;padding:2px 10px;vertical-align:middle;margin-left:6px}
 .hide{display:none}
 @media(max-width:600px){.big{grid-template-columns:1fr}.top h1{max-width:80%;font-size:24px}.planet{width:110px;height:110px;right:-34px;top:-26px;opacity:.5}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.br{padding-left:6px}.node{padding:9px}}
 </style>
@@ -139,7 +140,7 @@ h3{font-size:23px;margin:20px 0 8px}
 </header>
 <main>
 <section id="v1" class="panel">
-<h2>1. 생물 관찰하기</h2>
+<h2>1. 생물 관찰하기<span class="tm">약 1분</span></h2>
 <div class="todo"><b>지금 할 일</b><ol><li>탐사대가 조사한 생물 16마리를 살펴보세요.</li><li>아래 버튼으로 <b style="display:inline;font:inherit;font-weight:700">위험한 생물만</b> 모아 보고, 공통점을 찾아보세요.</li></ol></div>
 <div class="filters" id="filters"><button class="btn sm ghost on" data-f="all">전체 보기</button><button class="btn sm ghost" data-f="위험">위험만 보기</button><button class="btn sm ghost" data-f="안전">안전만 보기</button></div>
 <div class="grid" id="trainGrid"></div>
@@ -153,7 +154,7 @@ h3{font-size:23px;margin:20px 0 8px}
 <div class="row"><button class="btn ghost sm" id="hintBtn">힌트</button><button class="btn ghost sm" id="undoBtn">되돌리기</button><button class="btn ghost sm" id="resetBtn">처음부터</button></div>
 </div></div>
 <div class="panel">
-<h2>2. 질문으로 규칙 만들기</h2>
+<h2>2. 질문으로 규칙 만들기<span class="tm" id="tm2">약 3분</span></h2>
 <div class="todo"><b>지금 할 일</b><ol><li>아래 <b style="display:inline;font:inherit;font-weight:700">‘지금 나눌 무리’</b>를 보고 질문 버튼을 눌러요.</li><li>한 종류만 남으면 <b style="display:inline;font:inherit;font-weight:700">위험 / 안전</b> 결과를 눌러요.</li><li>위의 나무 그림에서 상자를 누르면 그 무리로 이동해요.</li><li><b style="display:inline;font:inherit;font-weight:700">16마리를 모두 맞혀야</b> 테스트로 넘어갈 수 있어요.</li></ol></div>
 <div id="r2note" class="hint hide"></div>
 <div id="hint" class="hint hide">힌트: 위험한 생물만 모았을 때 많이 보이는 특징은 무엇이었나요? 그 특징을 첫 질문으로 해 보세요.</div>
@@ -165,7 +166,7 @@ h3{font-size:23px;margin:20px 0 8px}
 </section>
 
 <section id="v3" class="hide panel">
-<div class="row" style="justify-content:space-between"><h2 id="tTitle">3. 처음 보는 생물로 테스트</h2><span class="badge" style="background:var(--space)" id="tProg"></span></div>
+<div class="row" style="justify-content:space-between"><h2><span id="tTitle">3. 처음 보는 생물로 테스트</span><span class="tm" id="tm3">약 2분</span></h2><span class="badge" style="background:var(--space)" id="tProg"></span></div>
 <div class="todo"><b>지금 할 일</b><ol><li>우리 질문 나무를 따라가 보고, AI가 뭐라고 판정할지 <b style="display:inline;font:inherit;font-weight:700">먼저 예상</b>해요.</li><li>예상을 누르면 AI의 생각 순서와 실제 정답이 나와요.</li></ol>이 생물들은 규칙을 만들 때 쓰지 않은 <b style="display:inline;font:inherit;font-weight:700">테스트 데이터</b>예요.</div>
 <div class="big"><div id="tPic"></div><div><div class="chips" id="tAttrs" style="justify-content:flex-start"></div>
 <div id="tAsk"></div><ol class="path" id="tPath"></ol><div class="verdict" id="tVerdict"></div>
@@ -173,7 +174,7 @@ h3{font-size:23px;margin:20px 0 8px}
 </section>
 
 <section id="v4" class="hide panel">
-<h2 id="rTitle">4. 결과와 그 이유</h2>
+<h2><span id="rTitle">4. 결과와 그 이유</span><span class="tm">약 1분</span></h2>
 <div class="todo"><b>지금 할 일</b><ol><li>점수만 보지 말고 <b style="display:inline;font:inherit;font-weight:700">왜 맞았는지, 왜 틀렸는지</b> 읽어 보세요.</li><li><b style="display:inline;font:inherit;font-weight:700">정답 규칙 보기</b>를 눌러 우리 규칙과 비교해요.</li><li id="rTodo3">규칙을 고쳐서 <b style="display:inline;font:inherit;font-weight:700">2차 도전</b>을 해 봐요.</li></ol></div>
 <div class="row" style="gap:18px;align-items:flex-end"><div class="res" id="rBig"></div><div id="rSub" style="font-size:20px"></div></div>
 <div class="sumrow" id="rSum"></div>
@@ -331,11 +332,11 @@ function drawResult(){const k=results.filter(r=>r.ok).length,ex=results.map(expl
  $("retry").classList.toggle("hide",round!==1);$("rTodo3").classList.toggle("hide",round!==1)}
 $("hidBox").addEventListener("click",e=>{if(!e.target.closest("#hidBtn"))return;
  $("hidBox").innerHTML=`<div class="treewrap">${treeSVG(HID,null).svg}</div><p class="say">정답을 가르는 특징은 <b>뿔, 몸집, 색</b> 세 가지예요. <b>다리와 꼬리</b>는 위험과 관계없어요.</p>`});
-$("retry").onclick=()=>{res1=results.filter(r=>r.ok).length;round=2;TS=TEST2;
- const n=$("r2note");n.textContent=`2차 도전: 정답 규칙과 비교해서 우리 나무를 고쳐 보세요. 이번에는 또 다른 새 생물 8마리로 테스트해요. (1차 점수 ${res1}/8)`;n.classList.remove("hide");show("v2");draw()};
+$("retry").onclick=()=>{res1=results.filter(r=>r.ok).length;round=2;TS=TEST2;$("tm2").textContent="약 1분";$("tm3").textContent="약 1분 30초";
+ const n=$("r2note");n.textContent=`2차 도전 (약 3분): 정답 규칙과 비교해서 우리 나무를 고쳐 보세요. 이번에는 또 다른 새 생물 8마리로 테스트해요. (1차 점수 ${res1}/8)`;n.classList.remove("hide");show("v2");draw()};
 $("go2").onclick=()=>{show("v2");draw()};
 $("go3").onclick=()=>{if(!done(root))return;ti=0;results=[];drawTest();show("v3")};
-$("restart").onclick=()=>{root=newNode();hist=[];focus=null;filt="all";round=1;res1=null;TS=TEST;$("r2note").classList.add("hide");drawGrid();show("v1")};
+$("restart").onclick=()=>{root=newNode();hist=[];focus=null;filt="all";round=1;res1=null;TS=TEST;$("tm2").textContent="약 3분";$("tm3").textContent="약 2분";$("r2note").classList.add("hide");drawGrid();show("v1")};
 show("v1");
 }
 </script>
